@@ -142,7 +142,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
                 </div>
               </details>
               <details className="tanya">
-                <JudulPengaturan ikon="kunci" warna="ubin-biru" judul="Buat kode akses baru" ket="Ganti kode 6 angka untuk masuk." />
+                <JudulPengaturan ikon="kunci" warna="ubin-biru" judul="Buat kode akses baru" ket="Kode baru 6 angka dibuat otomatis oleh sistem. Anda tidak dapat memilih kode sendiri." />
                 <div className="tanya-isi">
                   <FormGantiToken />
                 </div>
