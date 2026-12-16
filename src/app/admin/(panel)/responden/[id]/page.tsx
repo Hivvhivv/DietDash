@@ -21,9 +21,9 @@ export const metadata: Metadata = { title: 'Detail responden' };
 export const dynamic = 'force-dynamic';
 
 const TAB = [
-  { id: 'ringkasan', label: 'Ringkasan Aktivitas' },
-  { id: 'progres', label: 'Progres Materi & Modul' },
-  { id: 'evaluasi', label: 'Evaluasi (Pretest & Posttest)' },
+  { id: 'ringkasan', label: 'Ringkasan' },
+  { id: 'progres', label: 'Progres' },
+  { id: 'evaluasi', label: 'Evaluasi' },
 ] as const;
 type Tab = (typeof TAB)[number]['id'];
 
@@ -92,7 +92,7 @@ function TabRingkasan({ d }: { d: Detail }) {
             <Ikon nama="buku" ukuran={18} />
           </span>
           <div>
-            <h2 id="judul-progres-modul">Progres Pembacaan Modul Edukasi</h2>
+            <h2 id="judul-progres-modul">Progres Modul</h2>
             <p className="label-kecil">Pantauan keterlaksanaan dan akumulasi progres {modul.length} modul diet DASH</p>
           </div>
         </div>
@@ -104,7 +104,7 @@ function TabRingkasan({ d }: { d: Detail }) {
       <div className="detail-akumulasi">
         <div className="detail-akumulasi-kepala">
           <strong>
-            <Ikon nama="grafik" ukuran={18} /> Total Akumulasi Pembacaan
+            <Ikon nama="grafik" ukuran={18} /> Akumulasi Pembacaan
           </strong>
           <strong>{persen}% materi dibuka</strong>
         </div>
@@ -178,8 +178,8 @@ function TabProgres({ d }: { d: Detail }) {
           {d.ringkasan ? `${d.ringkasan.selesai}/${d.ringkasan.total} materi dibuka` : 'Belum ada konten'}
         </span>
       </div>
-      <div className="tabel-gulir">
-        <table className="tabel-admin">
+      <div className="tabel-gulir tabel-gulir-kartu-hp">
+        <table className="tabel-admin tabel-kartu-hp tabel-kepala-satu-baris">
           <thead>
             <tr>
               <th scope="col">Materi</th>
@@ -204,12 +204,12 @@ function TabProgres({ d }: { d: Detail }) {
                       {g.materi.nomor} {g.materi.judul}
                       {g.buka_manual && <div className="label-kecil">🔓 Dibuka manual: {g.buka_manual.alasan}</div>}
                     </th>
-                    <td>
+                    <td data-label="Status">
                       <LencanaStatusMateri status={g.status} />
                     </td>
-                    <td>{formatWaktu(g.dibuka_pada)}</td>
-                    <td>{formatDurasi(g.detik_baca)}</td>
-                    <td>{g.versi}</td>
+                    <td data-label="Dibuka">{formatWaktu(g.dibuka_pada)}</td>
+                    <td data-label="Waktu baca">{formatDurasi(g.detik_baca)}</td>
+                    <td data-label="Versi konten">{g.versi}</td>
                   </tr>
                 ))}
             </tbody>
@@ -261,8 +261,8 @@ function KartuTes({ t, manual, ket }: { t: JawabanResponden['pretest']; manual: 
               </dd>
             </div>
           </dl>
-          <div className="tabel-gulir">
-            <table className="tabel-admin">
+          <div className="tabel-gulir tabel-gulir-kartu-hp">
+            <table className="tabel-admin tabel-kartu-hp">
               <thead>
                 <tr>
                   <th scope="col">No.</th>
@@ -274,10 +274,10 @@ function KartuTes({ t, manual, ket }: { t: JawabanResponden['pretest']; manual: 
               <tbody>
                 {t.butir.map((b) => (
                   <tr key={b.nomor}>
-                    <td>{b.nomor}</td>
+                    <td data-label="No.">{b.nomor}</td>
                     <th scope="row">{b.teks}</th>
-                    <td>{b.jawaban}</td>
-                    <td>
+                    <td data-label="Jawaban responden">{b.jawaban}</td>
+                    <td data-label="Hasil">
                       {b.hasil === 'benar' ? (
                         <span className="lencana lencana-materi-selesai">✓ Benar</span>
                       ) : b.hasil === 'salah' ? (
@@ -355,9 +355,11 @@ export default async function DetailResponden({ params, searchParams }: { params
           <div className="detail-profil-teks">
             <div className="detail-nama-baris">
               <h1>{r.nama}</h1>
-              <span className="lencana lencana-materi-selesai">ID: {p.id_peserta}</span>
-              <span className={`lencana ${sampel ? 'lencana-materi-tersedia' : 'lencana-materi-terkunci'}`}>
-                {sampel ? 'Kelompok Penelitian' : 'Bukan Sampel'}
+              <span className="detail-nama-lencana">
+                <span className="lencana lencana-materi-selesai">ID: {p.id_peserta}</span>
+                <span className={`lencana ${sampel ? 'lencana-materi-tersedia' : 'lencana-materi-terkunci'}`}>
+                  {sampel ? 'Kelompok Penelitian' : 'Bukan Sampel'}
+                </span>
               </span>
             </div>
             <ul className="detail-meta">
@@ -441,7 +443,7 @@ export default async function DetailResponden({ params, searchParams }: { params
       <nav className="detail-tab" aria-label="Bagian detail responden">
         {TAB.map((t) => (
           <Link key={t.id} href={`?tab=${t.id}`} scroll={false} aria-current={tab === t.id ? 'page' : undefined}>
-            {t.id === 'progres' ? `Progres Materi & Modul (${modul.length} Modul)` : t.label}
+            {t.label}
           </Link>
         ))}
       </nav>
@@ -566,7 +568,7 @@ export default async function DetailResponden({ params, searchParams }: { params
 
             {terkunci.length > 0 && (
               <details className="tanya">
-                <summary>Buka kunci materi secara manual</summary>
+                <summary>Buka kunci materi manual</summary>
                 <div className="tanya-isi">
                   <p>Gunakan hanya untuk kendala teknis. Tercatat di log dan di data progres.</p>
                   <FormAksi aksi={aksiBukaKunci} data={data} label="Buka materi">

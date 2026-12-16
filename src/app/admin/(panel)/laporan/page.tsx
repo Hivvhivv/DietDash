@@ -65,8 +65,8 @@ export default async function Laporan() {
           edukasi. Responden penelitian: {kartu.sampel}.
           {terendah && ` Penyelesaian terendah saat ini: Materi ${terendah.nomor} (${terendah.persen}%).`}
         </p>
-        <div className="tabel-gulir">
-          <table className="tabel-admin">
+        <div className="tabel-gulir tabel-gulir-kartu-hp">
+          <table className="tabel-admin tabel-kartu-hp tabel-laporan">
             <thead>
               <tr>
                 <th scope="col">Materi</th>
@@ -81,9 +81,9 @@ export default async function Laporan() {
                   <th scope="row">
                     {m.nomor} {m.judul}
                   </th>
-                  <td>{m.selesai}</td>
-                  <td>{m.persen}%</td>
-                  <td>{m.rata_detik_baca === null ? '—' : formatDurasi(m.rata_detik_baca)}</td>
+                  <td data-label="Selesai membaca">{m.selesai}</td>
+                  <td data-label="Persentase">{m.persen}%</td>
+                  <td data-label="Rata-rata lama baca">{m.rata_detik_baca === null ? '—' : formatDurasi(m.rata_detik_baca)}</td>
                 </tr>
               ))}
             </tbody>

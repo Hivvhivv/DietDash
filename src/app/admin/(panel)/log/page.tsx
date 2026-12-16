@@ -103,8 +103,8 @@ export default async function Log({ searchParams }: { searchParams: Promise<{ q?
       <p role="status">
         {total ? `Menampilkan ${(halaman - 1) * PER_HALAMAN + 1}–${Math.min(halaman * PER_HALAMAN, total)} dari ${total} entri` : '0 entri'}
       </p>
-      <div className="tabel-gulir">
-        <table className="tabel-admin">
+      <div className="tabel-gulir tabel-gulir-kartu">
+        <table className="tabel-admin tabel-kartu">
           <thead>
             <tr>
               <th scope="col">Waktu</th>
@@ -117,11 +117,11 @@ export default async function Log({ searchParams }: { searchParams: Promise<{ q?
           <tbody>
             {entri.map((e) => (
               <tr key={e._id.toHexString()}>
-                <td className="sel-waktu">{formatWaktu(e.waktu)}</td>
-                <td>{e.admin}</td>
-                <td>{rapikan(e.aksi)}</td>
-                <td>{(e.objek && rapikan(e.objek)) || '—'}</td>
-                <td>{rapikan([e.alasan, e.keterangan].filter(Boolean).join(' · ')) || '—'}</td>
+                <td className="sel-waktu" data-label="Waktu">{formatWaktu(e.waktu)}</td>
+                <td data-label="Admin">{e.admin}</td>
+                <td data-label="Aksi">{rapikan(e.aksi)}</td>
+                <td data-label="Objek">{(e.objek && rapikan(e.objek)) || '—'}</td>
+                <td data-label="Alasan / keterangan">{rapikan([e.alasan, e.keterangan].filter(Boolean).join(' · ')) || '—'}</td>
               </tr>
             ))}
           </tbody>

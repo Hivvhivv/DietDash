@@ -95,8 +95,8 @@ export default async function ManajemenPengguna() {
       <div className="dasbor-bagian-kepala pengguna-kepala">
         <div>
           <p className="label-kecil dasbor-label">
-            Manajemen Pengguna & Hak Akses{' '}
-            <span className="lencana lencana-materi-selesai">● {baris.length} responden terdaftar</span>
+            Pengguna & Hak Akses{' '}
+            <span className="lencana lencana-materi-selesai">● {baris.length} responden</span>
           </p>
           <h1 className="dasbor-judul-besar">Manajemen Pengguna</h1>
           <p className="label-kecil">
@@ -166,7 +166,7 @@ export default async function ManajemenPengguna() {
           href={target > 0 ? undefined : '/admin/pengaturan/'}
         />
         <KartuRingkas
-          judul="Rata-rata Penyelesaian"
+          judul="Rata-rata Progres"
           ikon="grafik"
           warna="biru"
           angka={`${rata}%`}
@@ -184,7 +184,7 @@ export default async function ManajemenPengguna() {
           href={superAdmin ? '/admin/admins/' : undefined}
         />
         <KartuRingkas
-          judul="Keaktifan Mingguan"
+          judul="Keaktifan 7 Hari"
           ikon="lonceng"
           warna="toska"
           angka={

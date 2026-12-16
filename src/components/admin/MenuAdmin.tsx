@@ -53,7 +53,7 @@ export default function MenuAdmin({ superAdmin, children }: { superAdmin: boolea
       {js && (
       <button type="button" className="panel-tombol-menu" aria-expanded={buka} aria-controls="menu-admin" onClick={() => setBuka((b) => !b)}>
         <Ikon nama={buka ? 'tutup' : 'menu'} />
-        Menu
+        <span className="panel-tombol-menu-teks">Menu</span>
       </button>
       )}
       <nav id="menu-admin" className="panel-menu" aria-label="Menu admin" data-js={js ? 'aktif' : undefined} data-buka={buka ? 'ya' : undefined}>

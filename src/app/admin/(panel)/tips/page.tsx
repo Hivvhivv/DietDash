@@ -77,10 +77,12 @@ export default async function KelolaTips({ searchParams }: { searchParams: Promi
                   <div>
                     <h3>{t.judul}</h3>
                     <p className="label-kecil">
-                      {LABEL_KATEGORI_TIPS[t.kategori]} · diubah {formatWaktu(t.diubah_pada)}{' '}
+                      {LABEL_KATEGORI_TIPS[t.kategori]} · diubah <span className="tanpa-putus">{formatWaktu(t.diubah_pada)}</span>
+                    </p>
+                    <p className="tips-lencana">
                       <span className={`lencana ${t.terbit ? 'lencana-materi-selesai' : 'lencana-materi-terkunci'}`}>
                         {t.terbit ? '✓ Ditampilkan' : '○ Disembunyikan'}
-                      </span>{' '}
+                      </span>
                       {t.contoh && <span className="lencana lencana-peringatan">🧪 Contoh</span>}
                     </p>
                   </div>
@@ -121,7 +123,7 @@ export default async function KelolaTips({ searchParams }: { searchParams: Promi
           </p>
           <FormAksi aksi={aksiHapusTipsContoh} label="Hapus semua tips contoh" bahaya konfirmasi="Hapus semua tips contoh?">
             <div className="bidang">
-              <label htmlFor="konfirmasi-tips">Ketik HAPUS untuk mengonfirmasi</label>
+              <label htmlFor="konfirmasi-tips">Ketik HAPUS untuk konfirmasi</label>
               <input id="konfirmasi-tips" name="konfirmasi" autoComplete="off" required />
             </div>
           </FormAksi>

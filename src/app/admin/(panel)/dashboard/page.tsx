@@ -97,7 +97,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               <span className="ubin-ikon ubin-kecil ubin-hijau" aria-hidden="true">
                 <Ikon nama="pengguna" ukuran={18} />
               </span>
-              Daftar Responden & Monitoring Harian
+              Monitoring Responden
             </h2>
             <p className="label-kecil">
               Pantau keterlaksanaan belajar setiap responden: progres materi, aktivitas terakhir, dan lama membaca.
@@ -151,11 +151,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                   <span className="tag-resep tag-resep-waktu">Modul {md.nomor}</span>
                   {labelVersi && <span className="lencana lencana-materi-selesai">{labelVersi}</span>}
                 </div>
+                {/* Judul selebar kartu; ilustrasi hanya di samping deskripsi agar judul tidak terhimpit. */}
+                <h3>{md.judul}</h3>
                 <div className="kartu-status-modul-isi">
-                  <div>
-                    <h3>{md.judul}</h3>
-                    <p className="label-kecil">{md.deskripsi}</p>
-                  </div>
+                  <p className="label-kecil">{md.deskripsi}</p>
                   <Image src={srcGambarModul(md.gambar)} alt="" width={84} height={66} unoptimized={md.gambar.jenis === 'unggah'} />
                 </div>
                 <p className="kartu-status-modul-meta">
@@ -188,7 +187,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       {/* 3. Visualisasi keterlaksanaan & keterlibatan */}
       <section aria-labelledby="judul-visual">
         <h2 id="judul-visual" className="dasbor-judul-besar">
-          Visualisasi Keterlaksanaan & Keterlibatan
+          Grafik Keterlaksanaan
         </h2>
         <p className="label-kecil">
           Menggambarkan sejauh mana intervensi edukasi dijalankan responden (fidelity), bukan perubahan tekanan darah atau skor

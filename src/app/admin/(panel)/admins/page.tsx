@@ -42,8 +42,8 @@ export default async function KelolaAdmin() {
 
       <section className="bagian-kartu" aria-labelledby="judul-daftar-admin">
         <h2 id="judul-daftar-admin">Daftar admin</h2>
-        <div className="tabel-gulir">
-          <table className="tabel-admin">
+        <div className="tabel-gulir tabel-gulir-kartu-hp">
+          <table className="tabel-admin tabel-kartu-hp">
             <thead>
               <tr>
                 <th scope="col">Nama & email</th>
@@ -62,11 +62,11 @@ export default async function KelolaAdmin() {
                       {a.nama}
                       <div className="label-kecil">{a.email}</div>
                     </th>
-                    <td>{a.peran === 'super_admin' ? 'Super admin' : 'Admin'}</td>
-                    <td>
+                    <td data-label="Peran">{a.peran === 'super_admin' ? 'Super admin' : 'Admin'}</td>
+                    <td data-label="Status">
                       {a.aktif ? 'Aktif' : '⛔ Nonaktif'}
                     </td>
-                    <td className="sel-aksi">
+                    <td className="sel-aksi" data-label="Tindakan">
                       {diriSendiri ? (
                         <span className="label-kecil">Akun Anda</span>
                       ) : (

@@ -197,10 +197,17 @@ a:hover {
 }
 
 /* Pengaturan: kotak angka sejajar dalam kisi (petunjuk di atas kotak agar kotak segaris), satuan di kanan. */
+/* Satu kolom sampai 80rem, lalu tiga sejajar (tidak pernah 2+1). */
 .bidang-angka-baris {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem 1.5rem;
+}
+
+@media (min-width: 80rem) {
+  .bidang-angka-baris {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .bidang-angka-baris .bidang {
@@ -225,11 +232,16 @@ a:hover {
 }
 
 /* Saringan Log Aktivitas: kolom berjajar, tombol sejajar bawah. */
+/* HP: cari & jenis aksi selebar penuh, dua tanggal berdampingan. */
 .log-saring {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: end;
   gap: 0.5rem 1rem;
+}
+
+.log-saring > .bidang:nth-child(-n + 2) {
+  grid-column: 1 / -1;
 }
 
 .log-saring .bidang {
@@ -242,8 +254,8 @@ a:hover {
 
 /* Kolom cari lebih lebar agar labelnya satu baris: 2×2 di tablet, sebaris empat mulai 80rem. */
 @media (min-width: 48rem) {
-  .log-saring {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .log-saring > .bidang:nth-child(-n + 2) {
+    grid-column: auto;
   }
 }
 
@@ -1670,7 +1682,7 @@ main:focus {
 
 /* Kartu tindakan yang tidak bisa dibatalkan (mis. Hapus Konten Contoh). */
 .zona-bahaya {
-  padding: 1.25rem 1.4rem;
+  padding: clamp(1rem, 3vw, 1.25rem) clamp(1rem, 3vw, 1.4rem);
   border: 2px solid var(--warna-salah);
   border-radius: 18px;
   background: var(--warna-salah-muda);
@@ -2487,7 +2499,9 @@ main:focus {
 }
 
 /* ===== Panel admin: menu samping + bilah atas ===== */
+/* Lebar menu samping: cukup agar "Kelola Modul & Materi" dan "Manajemen Pengguna" satu baris. */
 .panel-admin {
+  --lebar-sisi: 17rem;
   min-height: 100vh;
   min-height: 100dvh;
   background: #f4f7f5;
@@ -2566,10 +2580,10 @@ main:focus {
 .panel-keluar {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.6rem;
   width: 100%;
   min-height: var(--sentuh-min);
-  padding: 0 0.9rem;
+  padding: 0 0.75rem;
   border: 0;
   border-radius: 12px;
   background: transparent;
@@ -2653,9 +2667,26 @@ main:focus {
   }
 }
 
+/* HP kecil: tombol Menu cukup ikon (nama tetap terbaca pembaca layar) agar merek, lonceng, avatar, dan Menu
+   muat dalam satu baris. */
 @media (max-width: 29.99rem) {
   .panel-sisi .panel-merek-peran {
     display: none;
+  }
+
+  .panel-tombol-menu {
+    width: var(--sentuh-min);
+    padding: 0;
+    justify-content: center;
+  }
+
+  .panel-tombol-menu-teks {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
   }
 }
 
@@ -2767,8 +2798,8 @@ main:focus {
   /* Latar kolom menu dilukis di kerangka agar putihnya sampai bawah halaman setinggi apa pun isinya. */
   .panel-admin {
     display: grid;
-    grid-template-columns: 16rem minmax(0, 1fr);
-    background: linear-gradient(to right, var(--warna-permukaan) calc(16rem - 1px), var(--warna-garis) calc(16rem - 1px) 16rem, #f4f7f5 16rem);
+    grid-template-columns: var(--lebar-sisi) minmax(0, 1fr);
+    background: linear-gradient(to right, var(--warna-permukaan) calc(var(--lebar-sisi) - 1px), var(--warna-garis) calc(var(--lebar-sisi) - 1px) var(--lebar-sisi), #f4f7f5 var(--lebar-sisi));
   }
 
   .panel-sisi {
@@ -2814,9 +2845,10 @@ main:focus {
   color: var(--warna-teks-sekunder);
 }
 
+/* HP (<30rem): satu kolom, ikon di kiri agar kartu tetap pendek dan labelnya tidak pecah. */
 .kartu-stat {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   margin: 0;
   padding: 0;
@@ -2860,8 +2892,10 @@ main:focus {
   color: var(--warna-teks-sekunder);
 }
 
+/* flex: none agar ubin ikon tidak gepeng saat bersebelahan dengan teks panjang. */
 .ubin-ikon {
   display: grid;
+  flex: none;
   place-items: center;
   width: 48px;
   height: 48px;
@@ -3021,7 +3055,21 @@ main:focus {
   margin-top: 0;
 }
 
-/* Kartu angka: 2×2 di HP/tablet, sebaris empat di layar lebar. */
+@media (max-width: 29.99rem) {
+  .kartu-stat-isi {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.9rem;
+    align-items: center;
+    padding: 1rem;
+  }
+
+  .kartu-stat-isi > .ubin-ikon {
+    grid-row: span 3;
+    margin: 0;
+  }
+}
+
+/* Kartu angka: 2×2 di tablet, sebaris empat di layar lebar. */
 @media (min-width: 30rem) {
   .kartu-stat {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4994,11 +5042,45 @@ a.beranda-kartu:hover .beranda-kartu-panah {
   margin-top: 0.25rem;
 }
 
+/* Saringan tabel Dashboard. HP: cari + tombol Filter sebaris, isi saringan di bawahnya.
+   Tablet/laptop kecil: cari satu baris penuh, dua pilihan di bawahnya. Mulai 80rem: semuanya sebaris.
+   Kolom ditetapkan eksplisit agar tidak ada item yang tersisa sendirian. */
 .monitor-saring {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
   gap: 0.5rem 1rem;
   margin-bottom: 0.75rem;
+}
+
+.monitor-saring > .saring-isi {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 30rem) {
+  .monitor-saring {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+@media (min-width: 48rem) {
+  .monitor-saring {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .monitor-saring > .monitor-cari {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 80rem) {
+  .monitor-saring {
+    grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+  }
+
+  .monitor-saring > .monitor-cari {
+    grid-column: auto;
+  }
 }
 
 .monitor-saring .bidang {
@@ -5037,6 +5119,9 @@ a.beranda-kartu:hover .beranda-kartu-panah {
   width: fit-content;
   max-width: 100%;
   margin-top: 0.2rem;
+}
+
+.tabel-monitor td .label-kecil {
   white-space: normal;
 }
 
@@ -5107,9 +5192,20 @@ a.beranda-kartu:hover .beranda-kartu-panah {
   }
 }
 
-/* Tabel → kartu per baris di HP dan tablet (menu samping baru muncul mulai 64rem).
-   Sel memakai data-label sebagai judul kecil; di tablet isi kartu dua kolom. */
-@media (max-width: 63.99rem) {
+/* Baris judul modul di tabel progres responden: dalam mode kartu menjadi subjudul, bukan kartu. */
+@media (max-width: 47.99rem) {
+  .tabel-kartu-hp tr.detail-baris-modul {
+    margin: 0.75rem 0 0.35rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+}
+
+/* Tabel → kartu per baris; sel memakai data-label sebagai judul kecil, dan di layar sedang isi kartu dibagi kolom.
+   .tabel-kartu (Dashboard, Manajemen Pengguna): kartu di bawah 80rem, karena dengan menu samping (64–80rem) tabelnya
+   belum muat. .tabel-kartu-hp (tabel yang lebih ramping: Log, Laporan, Versi, Akun Admin): kartu hanya di bawah 48rem. */
+@media (max-width: 79.99rem) {
   .tabel-gulir-kartu {
     overflow: visible;
     border: 0;
@@ -5147,31 +5243,90 @@ a.beranda-kartu:hover .beranda-kartu-panah {
     border: 0;
   }
 
-  .tabel-kartu .aksi-responden,
-  .tabel-kartu td:last-child > .tombol {
-    margin-top: 0.25rem;
-  }
-}
-
-@media (min-width: 36rem) and (max-width: 63.99rem) {
-  .tabel-kartu tr {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .tabel-kartu th[scope='row'],
-  .tabel-kartu td:last-child {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (max-width: 63.99rem) {
-
   .tabel-kartu td[data-label]::before {
     content: attr(data-label);
     display: block;
     font-size: 0.8rem;
     font-weight: 600;
     color: var(--warna-teks-sekunder);
+  }
+}
+
+@media (min-width: 36rem) and (max-width: 79.99rem) {
+  .tabel-kartu tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tabel-kartu th[scope='row'],
+  .tabel-kartu td.sel-penuh,
+  .tabel-kartu td:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .tabel-gulir-kartu-hp {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+  }
+
+  .tabel-kartu-hp thead {
+    display: none;
+  }
+
+  .tabel-kartu-hp,
+  .tabel-kartu-hp tbody,
+  .tabel-kartu-hp tr,
+  .tabel-kartu-hp th,
+  .tabel-kartu-hp td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .tabel-kartu-hp tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 1.25rem;
+    margin-bottom: 0.75rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--warna-garis);
+    border-radius: 14px;
+    background: var(--warna-permukaan);
+  }
+
+  .tabel-kartu-hp th,
+  .tabel-kartu-hp td {
+    padding: 0.35rem 0;
+    border: 0;
+  }
+
+  .tabel-kartu-hp td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--warna-teks-sekunder);
+  }
+}
+
+@media (min-width: 36rem) and (max-width: 47.99rem) {
+  .tabel-kartu-hp tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tabel-kartu-hp th[scope='row'],
+  .tabel-kartu-hp td.sel-penuh,
+  .tabel-kartu-hp td:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 79.99rem) {
+  .tabel-kartu .aksi-responden,
+  .tabel-kartu td:last-child > .tombol {
+    margin-top: 0.25rem;
   }
 
   .tabel-kartu .monitor-progres {
@@ -5242,8 +5397,21 @@ a.beranda-kartu:hover .beranda-kartu-panah {
 }
 
 /* Tanggal & jam di tabel admin tetap satu baris. */
-.sel-waktu {
+.sel-waktu,
+.tanpa-putus {
   white-space: nowrap;
+}
+
+.tabel-laporan thead th,
+.tabel-laporan td,
+.tabel-kepala-satu-baris thead th {
+  white-space: nowrap;
+}
+
+@media (min-width: 36rem) {
+  .detail-meta {
+    grid-template-columns: repeat(2, max-content);
+  }
 }
 
 .kisi-status-modul {
@@ -6006,7 +6174,9 @@ a.beranda-kartu:hover .beranda-kartu-panah {
 
   .pengguna-alat > .tombol {
     justify-content: center;
+    padding-inline: 0.6rem;
     text-align: center;
+    white-space: nowrap;
   }
 
   .pengguna-alat > .tombol:not(.tombol-sekunder) {
@@ -6014,7 +6184,7 @@ a.beranda-kartu:hover .beranda-kartu-panah {
   }
 }
 
-@media (min-width: 40rem) and (max-width: 79.99rem) {
+@media (min-width: 72rem) and (max-width: 79.99rem) {
   .pengguna-alat {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -7116,15 +7286,23 @@ a.beranda-kartu:hover .beranda-kartu-panah {
   gap: 0.4rem 0.6rem;
 }
 
+/* Dua lencana (ID, kelompok) turun baris bersama, tidak satu-satu. */
+.detail-nama-lencana {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
 .detail-nama-baris h1 {
   margin: 0;
   font-size: 1.6rem;
   line-height: 1.2;
 }
 
+/* Info singkat di kepala detail: 2×2 mulai 36rem agar tidak menyisakan satu chip sendirian. */
 .detail-meta {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  justify-items: start;
   gap: 0.4rem;
   margin: 0.6rem 0 0;
   padding: 0;
@@ -7146,8 +7324,16 @@ a.beranda-kartu:hover .beranda-kartu-panah {
   margin: 0;
 }
 
-.detail-tahap-kisi {
+/* Tiga tahap (Pretest → Baca Modul → Posttest): satu kolom di HP, tiga sejajar mulai 48rem (tidak pernah 2+1). */
+.kisi-kartu-pengguna.detail-tahap-kisi {
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
+}
+
+@media (min-width: 48rem) {
+  .kisi-kartu-pengguna.detail-tahap-kisi {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .detail-tahap-kaki {
@@ -7177,7 +7363,8 @@ a.beranda-kartu:hover .beranda-kartu-panah {
 
 .detail-tab a {
   display: inline-flex;
-  flex: none;
+  flex: 1 0 auto;
+  justify-content: center;
   align-items: center;
   min-height: var(--sentuh-min);
   padding: 0.5rem 1rem;
@@ -7279,8 +7466,9 @@ a.beranda-kartu:hover .beranda-kartu-panah {
   gap: 0.35rem;
 }
 
+/* Durasi selalu di barisnya sendiri, di bawah tiga keterangan warna. */
 .detail-legenda-durasi {
-  margin-left: auto;
+  flex-basis: 100%;
 }
 
 .detail-titik {
@@ -7486,9 +7674,11 @@ a.beranda-kartu:hover .beranda-kartu-panah {
   }
 }
 
-@media (min-width: 64rem) {
+/* Dua kolom (isi + samping) baru mulai 90rem: di bawahnya, dengan menu samping admin, kolom isi terlalu sempit
+   untuk tabel progres per materi. */
+@media (min-width: 90rem) {
   .detail-kisi {
-    grid-template-columns: minmax(0, 1fr) 21rem;
+    grid-template-columns: minmax(0, 1fr) 23rem;
   }
 }
 
@@ -7504,10 +7694,17 @@ a.beranda-kartu:hover .beranda-kartu-panah {
   font-weight: 800;
 }
 
+/* Tiga kartu peran: satu kolom di HP, tiga sejajar mulai 48rem (tidak pernah 2+1). */
 .pilih-peran-kisi {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
+}
+
+@media (min-width: 48rem) {
+  .pilih-peran-kisi {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .pilih-peran-kartu {
@@ -7628,10 +7825,8 @@ a.beranda-kartu:hover .beranda-kartu-panah {
 }
 
 .kartu-pengguna-judul {
-  font-size: 0.82rem;
+  font-size: 0.88rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--warna-teks-sekunder);
 }
 
@@ -7672,12 +7867,9 @@ a.kartu-pengguna-catatan:hover {
   background: var(--warna-utama-muda);
 }
 
-/* Saringan Manajemen Pengguna: kolom cari + tombol Reset (ringkas) di baris pertama, pilihan saringan di bawahnya
-   (2 kolom di tablet, 4 sejajar mulai 80rem). Di HP pilihan ada di balik tombol Filter. */
-.monitor-saring-lengkap {
-  grid-template-columns: minmax(0, 1fr);
-  align-items: end;
-}
+/* Saringan Manajemen Pengguna: HP sama dengan Dashboard (cari + tombol Filter). Mulai 48rem: cari + tombol Reset
+   (ringkas) di baris pertama, pilihan saringan di bawahnya, 2×2 lalu 4 sejajar mulai 80rem. Kolom tiap pilihan
+   ditetapkan lewat urutan agar tidak ada yang meluber ke kolom Reset. */
 
 .monitor-reset {
   justify-self: start;
@@ -7698,6 +7890,14 @@ a.kartu-pengguna-catatan:hover {
     grid-row: 1;
     grid-column: 3;
   }
+
+  .monitor-saring-lengkap .saring-isi > .bidang:nth-child(odd) {
+    grid-column: 1;
+  }
+
+  .monitor-saring-lengkap .saring-isi > .bidang:nth-child(even) {
+    grid-column: 2;
+  }
 }
 
 @media (min-width: 80rem) {
@@ -7711,6 +7911,10 @@ a.kartu-pengguna-catatan:hover {
 
   .monitor-saring-lengkap .monitor-reset {
     grid-column: 5;
+  }
+
+  .monitor-saring-lengkap .saring-isi > .bidang:nth-child(n) {
+    grid-column: auto;
   }
 }
 
@@ -8182,6 +8386,17 @@ a.materi-sisi-item:hover {
   font-size: 1.05rem;
 }
 
+.baris-tips .label-kecil {
+  margin: 0;
+}
+
+.tips-lencana {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.35rem 0 0;
+}
+
 @media (min-width: 48rem) {
   .baris-tips {
     display: flex;
@@ -8210,17 +8425,38 @@ a.materi-sisi-item:hover {
   display: none;
 }
 
+/* HP: tombol "⋯" ada di kiri kartu, jadi menu dibuka ke kanan; mulai 48rem tombol di kanan, menu dibuka ke kiri.
+   Lebar mengikuti isi agar teks pilihan tidak pecah, tetapi tidak melebihi layar. */
 .menu-lain-isi {
   position: absolute;
   top: calc(100% + 0.35rem);
-  right: 0;
+  left: 0;
   z-index: 10;
-  min-width: 16rem;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  min-width: 12rem;
   padding: 0.5rem;
   border: 1px solid var(--warna-garis);
   border-radius: 14px;
   background: var(--warna-permukaan);
   box-shadow: 0 12px 30px rgba(31, 42, 36, 0.15);
+}
+
+.aksi-tips {
+  position: relative;
+}
+
+@media (max-width: 47.99rem) {
+  .aksi-tips .menu-lain {
+    position: static;
+  }
+}
+
+@media (min-width: 48rem) {
+  .menu-lain-isi {
+    right: 0;
+    left: auto;
+  }
 }
 
 .menu-aksi form {

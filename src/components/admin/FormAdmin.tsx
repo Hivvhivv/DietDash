@@ -132,9 +132,12 @@ export function FormUndangAdmin({ peran }: { peran?: 'admin' | 'super_admin' } =
         ) : (
           <div className="bidang">
             <label htmlFor="peran">Peran</label>
-            <select id="peran" name="peran" defaultValue="admin">
-              <option value="admin">Admin (kelola konten & pantau responden)</option>
-              <option value="super_admin">Super admin (juga terbitkan, kunci versi, kelola admin)</option>
+            <p className="petunjuk" id="petunjuk-peran">
+              Admin: kelola konten & pantau responden. Super admin: juga terbitkan, kunci versi, dan kelola admin.
+            </p>
+            <select id="peran" name="peran" defaultValue="admin" aria-describedby="petunjuk-peran">
+              <option value="admin">Admin</option>
+              <option value="super_admin">Super admin</option>
             </select>
           </div>
         )}

@@ -54,9 +54,9 @@ export default async function Versi() {
         .map((v) => (
           <section key={v._id.toHexString()} className="zona-bahaya" aria-labelledby={`judul-contoh-${v._id.toHexString()}`}>
             <p className="zona-bahaya-label">⚠ Zona berbahaya</p>
-            <h2 id={`judul-contoh-${v._id.toHexString()}`}>Hapus Konten Contoh: {v.label}</h2>
+            <h2 id={`judul-contoh-${v._id.toHexString()}`}>Hapus Konten Contoh</h2>
             <p>
-              Konten ini dimasukkan otomatis agar website bisa dicoba{atur.versi_aktif_id?.equals(v._id) ? ' dan sedang dilihat responden' : ''}.
+              Konten “{v.label}” dimasukkan otomatis agar website bisa dicoba{atur.versi_aktif_id?.equals(v._id) ? ' dan sedang dilihat responden' : ''}.
               Sebelum responden penelitian mulai, hapus konten contoh lalu terbitkan konten yang sudah divalidasi ahli. Konten contoh
               tidak bisa dikunci.
             </p>
@@ -77,7 +77,7 @@ export default async function Versi() {
                 <input id={`alasan-contoh-${v._id.toHexString()}`} name="alasan" required minLength={5} />
               </div>
               <div className="bidang">
-                <label htmlFor={`konfirmasi-contoh-${v._id.toHexString()}`}>Ketik HAPUS untuk mengonfirmasi</label>
+                <label htmlFor={`konfirmasi-contoh-${v._id.toHexString()}`}>Ketik HAPUS untuk konfirmasi</label>
                 <input id={`konfirmasi-contoh-${v._id.toHexString()}`} name="konfirmasi" autoComplete="off" required />
               </div>
             </FormAksi>
@@ -112,8 +112,8 @@ export default async function Versi() {
 
       <section className="bagian-kartu" aria-labelledby="judul-riwayat-versi">
         <h2 id="judul-riwayat-versi">Riwayat versi</h2>
-        <div className="tabel-gulir">
-          <table className="tabel-admin">
+        <div className="tabel-gulir tabel-gulir-kartu-hp">
+          <table className="tabel-admin tabel-kartu-hp">
             <thead>
               <tr>
                 <th scope="col">Versi</th>
@@ -131,19 +131,19 @@ export default async function Versi() {
                     {atur.versi_aktif_id?.equals(v._id) && <div className="label-kecil">● Dilihat responden</div>}
                     {v.jenis === 'perbaikan' && <div className="label-kecil">Perbaikan: {v.alasan}</div>}
                   </th>
-                  <td>
+                  <td data-label="Status">
                     <LencanaVersi status={v.status} />
                     {v.contoh && <span className="lencana lencana-peringatan">🧪 Contoh</span>}
                   </td>
-                  <td>
+                  <td data-label="Dibuat">
                     {formatWaktu(v.dibuat_pada)}
                     <div className="label-kecil">{v.dibuat_oleh}</div>
                   </td>
-                  <td>
+                  <td data-label="Diterbitkan">
                     {formatWaktu(v.diterbitkan_pada)}
                     {v.diterbitkan_oleh && <div className="label-kecil">{v.diterbitkan_oleh}</div>}
                   </td>
-                  <td>
+                  <td data-label="Dikunci">
                     {formatWaktu(v.dikunci_pada)}
                     {v.dikunci_oleh && <div className="label-kecil">{v.dikunci_oleh}</div>}
                   </td>
