@@ -190,7 +190,8 @@ export async function aksiSimpanMateri(_: StatusKonten | undefined, fd: FormData
   }
   if (!v.success || Object.keys(galat).length) return { pesan: 'Ada isian yang perlu diperbaiki.', galat, nilai, percobaan: Date.now() };
   const kunci = teks(fd, 'kunci') || null;
-  const h = await K.simpanMateri(admin, kunci, teks(fd, 'modul_kunci'), { ...v.data, gambar });
+  const posisi = Number(teks(fd, 'posisi'));
+  const h = await K.simpanMateri(admin, kunci, teks(fd, 'modul_kunci'), { ...v.data, gambar }, Number.isInteger(posisi) && posisi > 0 ? posisi : null);
   if (!h.ok) return { pesan: h.pesan, nilai, percobaan: Date.now() };
   redirect(`/admin/konten/materi/${h.kunci}/?pesan=tersimpan`);
 }

@@ -16,6 +16,7 @@ Rujukan lengkap: `docs/PRD.md` bagian 3, 7, 10.5–10.7, 11, 12, 15 (Keamanan), 
 | Soal pretest/posttest (dengan kunci) | `instrumen_tes` | Kunci tidak pernah dikirim ke responden |
 | Jawaban & skor pretest/posttest | `jawaban_tes` (per `respondent_id`, unik per jenis) | Skor hanya admin; ekspor memakai ID peserta |
 | Riwayat akun (token dibuat/diganti/direset, nomor/nama diganti, nonaktif, mundur) | `token_events` | Siapa & alasan |
+| Langganan notifikasi pengingat (endpoint layanan push + kunci enkripsi, sesi asal) | `push_langganan` | Hanya bila responden mengaktifkan; dihapus saat Keluar dari sesi itu, dimatikan, atau mundur; admin hanya melihat jumlah perangkat |
 | Progres per materi (dibuka, selesai, detik baca, versi, buka manual) | `material_progress` | Kunci materi stabil lintas versi |
 | Admin (email, hash sandi, peran), undangan, sesi, percobaan masuk | `admins`, `admin_invites`, `sessions`, `percobaan_login` | Undangan & sesi disimpan sebagai hash |
 | Log aktivitas admin | `log_audit` | Hanya tambah |
@@ -49,6 +50,7 @@ Terdaftarnya seseorang sudah mengungkap bahwa ia memiliki hipertensi → daftar 
 - Nomor HP, nama, token, dan data pribadi tidak boleh masuk URL, judul halaman, atau log aplikasi. Pencarian nama/nomor di daftar responden dilakukan di peramban (nomor dicocokkan via hash), saringan di URL hanya berisi status/tanggal.
 - Ekspor (CSV/Excel) memakai ID peserta saja, tanpa nama dan nomor HP; bawaan hanya `responden_penelitian`; nama berkas memuat label versi & tanggal; setiap ekspor tercatat di log.
 - Ekspor Data per responden (PDF lewat jendela cetak, `/admin/cetak/responden/<ID>/?b=...`): URL hanya berisi ID peserta dan nama bagian; identitas (nama + nomor **tersamar**) hanya bila admin mencentang "Identitas responden" (bawaan tidak); kode akses dan nomor lengkap tidak pernah ikut; setiap ekspor tercatat di log (`ekspor_pdf_responden`, objek = ID, keterangan = bagian). Jangan menambah tautan WhatsApp (`wa.me/<nomor>`) karena nomor HP akan masuk URL.
+- Notifikasi pengingat (Web Push, 2026-10-28): opt-in oleh responden, isi hanya templat tetap `TEMPLAT_PUSH` tanpa nama/nomor/data kesehatan (terlihat di layar kunci), muatan dienkripsi; endpoint hanya layanan push resmi; log `kirim_notifikasi` berisi jumlah, bukan endpoint. Jangan menambah notifikasi teks bebas, jadwal massal otomatis, atau pelacakan klik notifikasi tanpa keputusan peneliti.
 - Tidak ada analitik, pixel, atau pelacak pihak ketiga. Lama baca dicatat di server sendiri (`/api/baca/`) hanya saat halaman aktif dan berhenti setelah 5 menit tanpa interaksi.
 
 ## Konsistensi intervensi (PRD 17)

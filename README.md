@@ -105,6 +105,7 @@ Siklus konten: **Draf → Siap ditinjau → Terbit → Dikunci**. Hanya ada satu
 | `participants` | ID peserta, status sampel, pretest/posttest selesai, posttest dibuka |
 | `instrumen_tes` | Soal pretest & posttest (pilihan ganda, skala, isian) |
 | `jawaban_tes` | Jawaban & skor pretest/posttest per responden |
+| `push_langganan` | Perangkat responden yang mengaktifkan notifikasi pengingat (Web Push) |
 | `token_events` | Riwayat akun (token dibuat/diganti/direset, nomor/nama diganti, nonaktif, mundur) |
 | `admins`, `admin_invites` | Akun admin (hash kata sandi, peran) dan undangan (hash, 48 jam) |
 | `sessions` | Sesi responden & admin (hash token, kedaluwarsa bergeser) |

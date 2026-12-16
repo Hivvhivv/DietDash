@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { aksiBukaKunci, aksiLihatNomor, aksiPosttest, aksiPretest, aksiResetToken, aksiStatusAkun, aksiStatusSampel } from '../../../aksi-responden';
+import { aksiBukaKunci, aksiKirimNotifikasi, aksiLihatNomor, aksiPosttest, aksiPretest, aksiResetToken, aksiStatusAkun, aksiStatusSampel } from '../../../aksi-responden';
 import { aksiPosttestResponden } from '../../../aksi-tes';
 import { TombolEditResponden } from '@/components/admin/AksiResponden';
 import EksporResponden from '@/components/admin/EksporResponden';
@@ -13,6 +13,7 @@ import { wajibAdmin } from '@/lib/admin-auth';
 import { waktuRelatif } from '@/lib/dashboard-admin';
 import { samarkanNomorHp } from '@/lib/identitas';
 import { detailResponden, LABEL_RIWAYAT, type DetailResponden as Detail, type StatusModul } from '@/lib/monitor';
+import { jumlahPerangkat, statusPush } from '@/lib/push';
 import { jawabanResponden, type JawabanResponden } from '@/lib/tes';
 import { formatDurasi, formatTanggal, formatWaktu } from '@/lib/waktu';
 
@@ -306,7 +307,8 @@ export default async function DetailResponden({ params, searchParams }: { params
   const d = await detailResponden(id);
   if (!d) notFound();
   const { r, p, ringkasan, modul, riwayat, atur, totalDetik, hariKe } = d;
-  const tes = await jawabanResponden(r._id);
+  const [tes, perangkat] = await Promise.all([jawabanResponden(r._id), jumlahPerangkat(r._id)]);
+  const push = statusPush();
   const tab: Tab = TAB.some((t) => t.id === tabMinta) ? (tabMinta as Tab) : 'ringkasan';
   const data = { id_peserta: p.id_peserta };
   const terkunci = (ringkasan?.daftar ?? []).filter((x) => x.status === 'terkunci');
@@ -477,6 +479,33 @@ export default async function DetailResponden({ params, searchParams }: { params
                 <strong>{langkah.judul}</strong>
               </p>
               <p className="label-kecil">{langkah.ket}</p>
+            </div>
+            <div className="detail-status-kotak">
+              <p className="label-kecil">Notifikasi pengingat</p>
+              <p>
+                <Ikon nama="lonceng" ukuran={16} />{' '}
+                {push !== 'aktif' ? (
+                  <strong>Belum diatur di server</strong>
+                ) : perangkat ? (
+                  <strong>Aktif di {perangkat} perangkat</strong>
+                ) : (
+                  <strong>Belum diaktifkan responden</strong>
+                )}
+              </p>
+              {push === 'aktif' && perangkat > 0 && r.aktif && !r.mundur_pada && (
+                <FormAksi aksi={aksiKirimNotifikasi} data={data} label="Kirim notifikasi" sekunder>
+                  <div className="bidang">
+                    <label htmlFor="jenis-notifikasi">Isi notifikasi</label>
+                    <select id="jenis-notifikasi" name="jenis" defaultValue={p.posttest_dibuka_pada && !post ? 'posttest' : 'belajar'}>
+                      <option value="belajar">“Ayo lanjutkan belajar hari ini.”</option>
+                      {p.posttest_dibuka_pada && !post && <option value="posttest">“Posttest sudah bisa Anda isi.”</option>}
+                    </select>
+                  </div>
+                </FormAksi>
+              )}
+              {push === 'aktif' && perangkat === 0 && (
+                <p className="label-kecil">Responden dapat mengaktifkannya dari Beranda atau Profil di ponselnya.</p>
+              )}
             </div>
             {!post && r.aktif && !r.mundur_pada && (
               <FormAksi

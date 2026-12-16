@@ -4,6 +4,7 @@
 import { revalidatePath } from 'next/cache';
 import { wajibAdmin } from '@/lib/admin-auth';
 import type { JenisTes } from '@/lib/db';
+import { kirimPushOlehAdmin } from '@/lib/push';
 import { bukaPosttest, simpanInstrumen, skemaInstrumen } from '@/lib/tes';
 
 export interface StatusTesAdmin {
@@ -38,16 +39,21 @@ export async function aksiSimpanInstrumen(_: StatusTesAdmin | undefined, fd: For
 // Buka posttest untuk semua responden penelitian yang belum dibuka.
 export async function aksiBukaPosttestSemua(_: StatusTesAdmin | undefined): Promise<StatusTesAdmin> {
   const admin = await wajibAdmin();
-  const n = await bukaPosttest(admin, 'semua');
+  const { jumlah, dibuka } = await bukaPosttest(admin, 'semua');
   revalidatePath('/admin/tes/');
-  return { sukses: n ? `Posttest dibuka untuk ${n} responden penelitian.` : 'Semua responden penelitian sudah dibuka posttest-nya.' };
+  if (!jumlah) return { sukses: 'Semua responden penelitian sudah dibuka posttest-nya.' };
+  const notif = await kirimPushOlehAdmin(admin.email, dibuka, 'posttest');
+  return { sukses: `Posttest dibuka untuk ${jumlah} responden penelitian. ${notif}` };
 }
 
 // Buka / tutup posttest untuk satu responden (halaman detail).
 export async function aksiPosttestResponden(_: StatusTesAdmin | undefined, fd: FormData): Promise<StatusTesAdmin> {
   const admin = await wajibAdmin();
   const buka = teks(fd, 'buka') === 'ya';
-  await bukaPosttest(admin, { idPeserta: teks(fd, 'id_peserta') }, buka);
-  revalidatePath(`/admin/responden/${teks(fd, 'id_peserta')}/`);
-  return { sukses: buka ? 'Posttest dibuka untuk responden ini.' : 'Posttest ditutup kembali.' };
+  const idPeserta = teks(fd, 'id_peserta');
+  const { dibuka } = await bukaPosttest(admin, { idPeserta }, buka);
+  revalidatePath(`/admin/responden/${idPeserta}/`);
+  if (!buka) return { sukses: 'Posttest ditutup kembali.' };
+  const notif = dibuka.length ? await kirimPushOlehAdmin(admin.email, dibuka, 'posttest', idPeserta) : '';
+  return { sukses: `Posttest dibuka untuk responden ini. ${notif}`.trim() };
 }

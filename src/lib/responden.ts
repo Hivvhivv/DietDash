@@ -8,6 +8,7 @@ import { ambilDb, catatAudit, koleksi, type DokPeserta, type DokResponden, type 
 import { dekripsiKode, enkripsiAktif, enkripsiKode } from './kode-akses';
 import { buatIdPeserta, buatToken, normalkanNomorHp, normalkanToken, PANJANG_KODE, samarkanNomorHp } from './identitas';
 import { ambilPengaturan } from './pengaturan';
+import { hapusLanggananSesi } from './push';
 import { bacaSesi, buatSesi, hapusSemuaSesi, hapusSesiIni } from './sesi';
 import { tesWajib } from './tes';
 
@@ -226,6 +227,9 @@ export async function wajibResponden(opsi: { izinkanBelumSimpan?: boolean; izink
 }
 
 export async function keluar(): Promise<void> {
+  // Perangkat yang mengaktifkan notifikasi dari sesi ini berhenti menerima pengingat (perangkat bisa dipakai orang lain).
+  const s = await bacaSesi('responden');
+  if (s) await hapusLanggananSesi(s._id);
   await hapusSesiIni('responden');
 }
 
@@ -291,6 +295,7 @@ export async function mengundurkanDiri(a: RespondenAktif, alasan: string): Promi
   const { responden } = await koleksi();
   await responden.updateOne({ _id: a.r._id }, { $set: { aktif: false, mundur_pada: new Date() } });
   await catatRiwayat(a.r._id, 'mengundurkan_diri', 'responden', alasan.trim().slice(0, 500) || undefined);
+  await (await koleksi()).langgananPush.deleteMany({ respondent_id: a.r._id });
   await hapusSemuaSesi(a.r._id);
   await hapusSesiIni('responden');
 }
@@ -376,6 +381,8 @@ export async function hapusAkunUji(respondentId: ObjectId, adminEmail: string, a
     k.progres.deleteMany({ respondent_id: respondentId }),
     k.riwayatAkun.deleteMany({ respondent_id: respondentId }),
     (await ambilDb()).collection('quiz_attempts').deleteMany({ respondent_id: respondentId }),
+    k.jawabanTes.deleteMany({ respondent_id: respondentId }),
+    k.langgananPush.deleteMany({ respondent_id: respondentId }),
     k.peserta.deleteOne({ _id: p._id }),
   ]);
   await k.responden.deleteOne({ _id: respondentId });

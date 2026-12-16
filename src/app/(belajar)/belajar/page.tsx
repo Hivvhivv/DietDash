@@ -3,11 +3,13 @@ import Image from 'next/image';
 import Link from 'next/link';
 import CincinProgres from '@/components/belajar/CincinProgres';
 import { HatiSenyum, MangkukSehat } from '@/components/belajar/IlustrasiBeranda';
+import NotifikasiPengingat from '@/components/belajar/NotifikasiPengingat';
 import Ikon from '@/components/Ikon';
 import { srcGambarModul } from '@/data/gambar';
 import { progresPerModul, type ProgresModul } from '@/lib/beranda-responden';
 import { strukturAktif } from '@/lib/konten';
 import { statusResponden } from '@/lib/progres';
+import { kunciPublikPush } from '@/lib/push';
 import { wajibResponden } from '@/lib/responden';
 import { tipsHariIni } from '@/lib/tips';
 
@@ -74,6 +76,8 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
           {PESAN[sp.pesan]}
         </p>
       )}
+
+      <NotifikasiPengingat kunciPublik={kunciPublikPush()} mode="tawaran" />
 
       {/* Satu kartu: sapaan memudar (transparan) ke arah gambar, lalu progres di sisi kanan */}
       <section className="beranda-hero" aria-labelledby="judul-beranda">

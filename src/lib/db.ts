@@ -211,6 +211,18 @@ export interface DokJawabanTes {
   dikirim_pada: Date;
 }
 
+// ---------- Notifikasi pengingat (Web Push, keputusan peneliti 2026-10-28) ----------
+// Satu dokumen per perangkat yang mengizinkan notifikasi. Endpoint & kunci dari peramban; tanpa nama/nomor.
+export interface DokLanggananPush {
+  _id: ObjectId;
+  respondent_id: ObjectId;
+  endpoint: string; // alamat layanan push peramban (FCM/Mozilla/Apple/Microsoft)
+  kunci: { p256dh: string; auth: string };
+  sesi_id: ObjectId | null; // dihapus saat responden menekan Keluar dari sesi ini
+  dibuat_pada: Date;
+  diperbarui_pada: Date;
+}
+
 // ---------- Tips Sehari-hari (bacaan pendukung, dikelola admin di luar versi konten) ----------
 
 export const KATEGORI_TIPS = ['dapur', 'belanja', 'luar', 'keluarga', 'label', 'kebiasaan'] as const;
@@ -310,6 +322,7 @@ export async function koleksi() {
     tips: db.collection<DokTips>(KOLEKSI.tips),
     instrumen: db.collection<DokInstrumen>(KOLEKSI.instrumen),
     jawabanTes: db.collection<DokJawabanTes>(KOLEKSI.jawabanTes),
+    langgananPush: db.collection<DokLanggananPush>(KOLEKSI.langgananPush),
   };
 }
 

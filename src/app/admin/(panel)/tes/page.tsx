@@ -4,6 +4,7 @@ import { aksiBukaPosttestSemua } from '../../aksi-tes';
 import { FormAksi } from '@/components/admin/FormAdmin';
 import { wajibAdmin } from '@/lib/admin-auth';
 import { koleksi, type JenisTes } from '@/lib/db';
+import { statusPush } from '@/lib/push';
 import { LABEL_TES, hasilTes } from '@/lib/tes';
 import { formatWaktu } from '@/lib/waktu';
 
@@ -15,12 +16,15 @@ const JENIS: JenisTes[] = ['pretest', 'posttest'];
 // Pretest & posttest online (keputusan peneliti 2026-10-27). Skor hanya untuk peneliti.
 export default async function KelolaTes() {
   await wajibAdmin();
-  const { peserta } = await koleksi();
-  const [hasil, totalPenelitian, dibuka] = await Promise.all([
+  const { peserta, langgananPush } = await koleksi();
+  const [hasil, totalPenelitian, dibuka, idBerNotifikasi] = await Promise.all([
     Promise.all(JENIS.map((j) => hasilTes(j))),
     peserta.countDocuments({ status_sampel: 'responden_penelitian' }),
     peserta.countDocuments({ status_sampel: 'responden_penelitian', posttest_dibuka_pada: { $ne: null } }),
+    langgananPush.distinct('respondent_id'),
   ]);
+  const push = statusPush();
+  const berNotifikasi = await peserta.countDocuments({ status_sampel: 'responden_penelitian', respondent_id: { $in: idBerNotifikasi } });
 
   return (
     <>
@@ -86,6 +90,17 @@ export default async function KelolaTes() {
           responden.
         </p>
         {!hasil[1].instrumen.aktif && <p className="kotak kotak-peringatan">Posttest belum aktif. Aktifkan posttest agar responden yang sudah dibuka dapat mengisinya.</p>}
+        {push === 'aktif' ? (
+          <p className="kotak-info">
+            🔔 Saat posttest dibuka, responden yang mengaktifkan notifikasi otomatis diberi tahu di ponselnya ({berNotifikasi} dari {totalPenelitian}{' '}
+            responden penelitian sudah mengaktifkan).
+          </p>
+        ) : (
+          <p className="kotak-info">
+            Push notification belum diatur di server ({push === 'belum_diatur' ? 'VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, dan VAPID_SUBJECT belum diisi' : 'nilai VAPID tidak valid'}
+            ), jadi responden tidak mendapat notifikasi saat posttest dibuka.
+          </p>
+        )}
         <FormAksi
           aksi={aksiBukaPosttestSemua}
           label="Buka posttest untuk semua responden penelitian"

@@ -5,6 +5,8 @@ import { redirect } from 'next/navigation';
 import { formatToken } from '@/lib/identitas';
 import { strukturAktif } from '@/lib/konten';
 import { tandaiDibuka } from '@/lib/progres';
+import { adaLangganan, hapusLangganan, simpanLangganan, skemaLangganan, statusPush } from '@/lib/push';
+import { bacaSesi } from '@/lib/sesi';
 import { kirimJawaban } from '@/lib/tes';
 import {
   buatUlangTokenBelumDisimpan,
@@ -135,4 +137,31 @@ export async function aksiKirimTes(_: StatusTes | undefined, fd: FormData): Prom
   const h = await kirimJawaban(a.r._id, a.p, jenis, isian);
   if (!h.ok) return { pesan: h.pesan, soal: h.soal, nilai, percobaan: Date.now() };
   redirect(jenis === 'pretest' ? '/selamat-datang/' : '/belajar/tes/?pesan=terima-kasih');
+}
+
+// ---------- Notifikasi pengingat (Web Push) ----------
+
+// Dipanggil setelah responden menekan "Aktifkan" dan peramban memberi izin. Hanya alamat perangkat & kunci enkripsi yang disimpan.
+export async function aksiSimpanPush(data: unknown): Promise<{ ok: boolean; pesan?: string }> {
+  const a = await respondenSaatIni();
+  if (!a || !a.r.token_disimpan_pada) return { ok: false, pesan: 'Silakan masuk kembali.' };
+  if (statusPush() !== 'aktif') return { ok: false, pesan: 'Notifikasi belum tersedia. Coba lagi nanti.' };
+  const l = skemaLangganan.safeParse(data);
+  if (!l.success) return { ok: false, pesan: 'Peramban ini belum mendukung notifikasi DASH Sehat.' };
+  const s = await bacaSesi('responden');
+  await simpanLangganan(a.r._id, s?._id ?? null, l.data);
+  return { ok: true };
+}
+
+export async function aksiHapusPush(endpoint: unknown): Promise<{ ok: boolean }> {
+  const a = await respondenSaatIni();
+  if (!a || typeof endpoint !== 'string') return { ok: false };
+  await hapusLangganan(a.r._id, endpoint);
+  return { ok: true };
+}
+
+export async function aksiCekPush(endpoint: unknown): Promise<boolean> {
+  const a = await respondenSaatIni();
+  if (!a || typeof endpoint !== 'string') return false;
+  return adaLangganan(a.r._id, endpoint);
 }

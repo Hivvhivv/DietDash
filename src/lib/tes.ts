@@ -163,18 +163,25 @@ export async function kirimJawaban(
 
 // ---------- Admin ----------
 
-export async function bukaPosttest(admin: AdminAktif, sasaran: { idPeserta: string } | 'semua', buka = true): Promise<number> {
-  const { peserta } = await koleksi();
+// Mengembalikan responden yang posttest-nya baru dibuka (untuk notifikasi; yang sudah mengisi tidak termasuk).
+export async function bukaPosttest(admin: AdminAktif, sasaran: { idPeserta: string } | 'semua', buka = true): Promise<{ jumlah: number; dibuka: ObjectId[] }> {
+  const { peserta, jawabanTes } = await koleksi();
   // { posttest_dibuka_pada: null } juga cocok untuk dokumen lama yang belum punya kolom ini.
   const filter = sasaran === 'semua' ? { status_sampel: 'responden_penelitian' as const, posttest_dibuka_pada: null } : { id_peserta: sasaran.idPeserta };
+  const sasaranIds = buka ? (await peserta.find(filter, { projection: { respondent_id: 1 } }).toArray()).map((p) => p.respondent_id) : [];
   const r = await peserta.updateMany(filter, { $set: { posttest_dibuka_pada: buka ? new Date() : null } });
+  const sudahMengisi = new Set(
+    (await jawabanTes.find({ jenis: 'posttest', respondent_id: { $in: sasaranIds } }, { projection: { respondent_id: 1 } }).toArray()).map((j) =>
+      j.respondent_id.toHexString(),
+    ),
+  );
   await catatAudit({
     admin: admin.email,
     aksi: buka ? 'buka_posttest' : 'tutup_posttest',
     objek: sasaran === 'semua' ? undefined : sasaran.idPeserta,
     keterangan: sasaran === 'semua' ? `${r.modifiedCount} responden penelitian` : undefined,
   });
-  return r.modifiedCount;
+  return { jumlah: r.modifiedCount, dibuka: sasaranIds.filter((id) => !sudahMengisi.has(id.toHexString())) };
 }
 
 export async function hasilTes(jenis: JenisTes) {

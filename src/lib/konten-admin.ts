@@ -214,15 +214,26 @@ export interface MasukanMateri {
   gambar: { id: string; alt: string } | null;
 }
 
-export async function simpanMateri(admin: AdminAktif, kunci: string | null, modulKunci: string, m: MasukanMateri): Promise<Hasil<{ kunci: string }>> {
+// posisi = urutan 1-based di antara materi modul yang tidak diarsipkan; null = tidak diubah (materi baru: paling akhir).
+export async function simpanMateri(
+  admin: AdminAktif,
+  kunci: string | null,
+  modulKunci: string,
+  m: MasukanMateri,
+  posisi: number | null = null,
+): Promise<Hasil<{ kunci: string }>> {
   const s = await siapkanUbah(admin);
   if (!s.ok) return s;
   const k = await koleksi();
   const vId = s.versi._id;
   if (kunci) {
-    const r = await k.materi.updateOne({ version_id: vId, kunci }, { $set: m });
-    if (r.matchedCount === 0) return gagal('Materi tidak ditemukan di versi kerja.');
+    const lama = await k.materi.findOne({ version_id: vId, kunci });
+    if (!lama) return gagal('Materi tidak ditemukan di versi kerja.');
+    await k.materi.updateOne({ _id: lama._id }, { $set: m });
     await catatAudit({ admin: admin.email, aksi: 'ubah_materi', objek: m.judul });
+    if (posisi && (await aturPosisiMateri(vId, lama.modul_kunci, kunci, posisi))) {
+      await catatAudit({ admin: admin.email, aksi: 'urutkan_materi', objek: m.judul });
+    }
     return { ok: true, kunci };
   }
   if (!(await k.modul.findOne({ version_id: vId, kunci: modulKunci }))) return gagal('Modul tidak ditemukan.');
@@ -230,7 +241,24 @@ export async function simpanMateri(admin: AdminAktif, kunci: string | null, modu
   const urutan = (await k.materi.countDocuments({ version_id: vId, modul_kunci: modulKunci })) + 1;
   await k.materi.insertOne({ _id: new ObjectId(), version_id: vId, kunci: baru, modul_kunci: modulKunci, urutan, ...m, diarsipkan: false });
   await catatAudit({ admin: admin.email, aksi: 'buat_materi', objek: m.judul });
+  if (posisi) await aturPosisiMateri(vId, modulKunci, baru, posisi);
   return { ok: true, kunci: baru };
+}
+
+// Pindahkan materi ke urutan tertentu dalam modulnya; materi diarsipkan ditaruh di belakang. true bila urutan berubah.
+async function aturPosisiMateri(vId: ObjectId, modulKunci: string, kunci: string, posisi: number): Promise<boolean> {
+  const { materi } = await koleksi();
+  const semua = await materi.find({ version_id: vId, modul_kunci: modulKunci }).sort({ urutan: 1 }).toArray();
+  const target = semua.find((d) => d.kunci === kunci);
+  if (!target) return false;
+  const aktif = semua.filter((d) => !d.diarsipkan);
+  const tujuan = Math.min(Math.max(Math.round(posisi) - 1, 0), aktif.length - 1);
+  if (aktif.findIndex((d) => d.kunci === kunci) === tujuan) return false;
+  const urut = aktif.filter((d) => d.kunci !== kunci);
+  urut.splice(tujuan, 0, target);
+  urut.push(...semua.filter((d) => d.diarsipkan));
+  await Promise.all(urut.map((d, n) => (d.urutan !== n + 1 ? materi.updateOne({ _id: d._id }, { $set: { urutan: n + 1 } }) : null)));
+  return true;
 }
 
 export async function geserMateri(admin: AdminAktif, kunci: string, arah: -1 | 1): Promise<Hasil> {
@@ -407,6 +435,21 @@ export async function ambilModulKerja(kunci: string): Promise<DokModul | null> {
   if (!v) return null;
   const { modul } = await koleksi();
   return modul.findOne({ version_id: v._id, kunci });
+}
+
+// Konteks formulir materi: modul (nomor urut) dan daftar materi aktif di modul itu (untuk pilihan posisi).
+export async function konteksMateriKerja(modulKunci: string) {
+  const v = await versiKerja();
+  if (!v) return null;
+  const k = await koleksi();
+  const semuaModul = await k.modul.find({ version_id: v._id, diarsipkan: false }).sort({ urutan: 1 }).toArray();
+  const i = semuaModul.findIndex((x) => x.kunci === modulKunci);
+  if (i < 0) return null;
+  const daftar = await k.materi
+    .find({ version_id: v._id, modul_kunci: modulKunci, diarsipkan: false }, { projection: { kunci: 1, judul: 1 } })
+    .sort({ urutan: 1 })
+    .toArray();
+  return { modul: { kunci: modulKunci, judul: semuaModul[i].judul, nomor: i + 1 }, daftar: daftar.map((d) => ({ kunci: d.kunci, judul: d.judul })) };
 }
 
 export async function ambilMateriKerja(kunci: string): Promise<{ materi: DokMateri } | null> {

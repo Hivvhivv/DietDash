@@ -2,8 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { FormMateri } from '@/components/admin/FormKonten';
 import { wajibAdmin } from '@/lib/admin-auth';
-import { koleksi } from '@/lib/db';
-import { ambilMateriKerja, versiKerja } from '@/lib/konten-admin';
+import { ambilMateriKerja, konteksMateriKerja } from '@/lib/konten-admin';
 
 export const metadata: Metadata = { title: 'Edit materi' };
 export const dynamic = 'force-dynamic';
@@ -13,50 +12,35 @@ export default async function EditMateri({ params, searchParams }: { params: Pro
   const { kunci } = await params;
   const { pesan } = await searchParams;
   const d = await ambilMateriKerja(kunci);
-  if (!d) {
+  const konteks = d ? await konteksMateriKerja(d.materi.modul_kunci) : null;
+  if (!d || !konteks) {
     return (
       <>
         <h1>Materi tidak ditemukan</h1>
-        <p>Materi hanya dapat diedit di versi kerja. <Link href="/admin/konten/">Kembali ke Konten</Link></p>
+        <p>
+          Materi hanya dapat diedit di versi kerja. <Link href="/admin/konten/">Kembali ke Kelola Modul</Link>
+        </p>
       </>
     );
   }
   const { materi: m } = d;
-  const v = await versiKerja();
-  const { modul } = await koleksi();
-  const md = await modul.findOne({ version_id: v!._id, kunci: m.modul_kunci });
-
   return (
-    <>
-      <p>
-        <Link href={`/admin/konten/modul/${m.modul_kunci}/`}>← {md?.judul ?? 'Modul'}</Link>
-      </p>
-      <h1>Edit materi: {m.judul}</h1>
-      {pesan === 'tersimpan' && (
-        <p className="pesan-sukses" role="status">
-          Materi tersimpan.
-        </p>
-      )}
-      <p className="grup-tombol">
-        <Link className="tombol tombol-sekunder" href={`/admin/konten/pratinjau/${m.kunci}/`}>
-          Pratinjau seperti responden
-        </Link>
-      </p>
-      <FormMateri
-        awal={{
-          kunci: m.kunci,
-          modul_kunci: m.modul_kunci,
-          judul: m.judul,
-          tujuan: m.tujuan,
-          isi: m.isi,
-          poin_penting: m.poin_penting,
-          rangkuman: m.rangkuman,
-          estimasi_menit: m.estimasi_menit,
-          sumber: m.sumber,
-          gambar_id: m.gambar?.id ?? '',
-          gambar_alt: m.gambar?.alt ?? '',
-        }}
-      />
-    </>
+    <FormMateri
+      konteks={konteks}
+      tersimpan={pesan === 'tersimpan'}
+      awal={{
+        kunci: m.kunci,
+        modul_kunci: m.modul_kunci,
+        judul: m.judul,
+        tujuan: m.tujuan,
+        isi: m.isi,
+        poin_penting: m.poin_penting,
+        rangkuman: m.rangkuman,
+        estimasi_menit: m.estimasi_menit,
+        sumber: m.sumber,
+        gambar_id: m.gambar?.id ?? '',
+        gambar_alt: m.gambar?.alt ?? '',
+      }}
+    />
   );
 }

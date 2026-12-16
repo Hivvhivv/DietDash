@@ -8,6 +8,7 @@ import { formatNomorHp, formatToken } from '@/lib/identitas';
 import { strukturAktif } from '@/lib/konten';
 import { simpanPengaturan } from '@/lib/pengaturan';
 import { bukaKunciManual } from '@/lib/progres';
+import { kirimPushOlehAdmin } from '@/lib/push';
 import { hapusAkunUji, imporResponden, lihatKodeAkses, resetTokenOlehAdmin, tambahRespondenOlehAdmin, ubahDataOlehAdmin, ubahStatusAkun, type HasilImpor } from '@/lib/responden';
 
 export interface StatusAksiAdmin {
@@ -194,6 +195,21 @@ export async function aksiPosttest(_: StatusAksiAdmin | undefined, fd: FormData)
   await catatAudit({ admin: admin.email, aksi: selesai ? 'tandai_posttest_selesai' : 'batalkan_tanda_posttest', objek: p.id_peserta });
   revalidatePath(`/admin/responden/${p.id_peserta}/`);
   return { sukses: selesai ? 'Posttest ditandai selesai.' : 'Tanda posttest dibatalkan.' };
+}
+
+// Kirim notifikasi templat tetap ke perangkat responden (detail responden). Dibatasi sekali per 6 jam per responden
+// agar tidak mengganggu; setiap pengiriman tercatat di log.
+const JEDA_NOTIFIKASI = 6 * 3_600_000;
+export async function aksiKirimNotifikasi(_: StatusAksiAdmin | undefined, fd: FormData): Promise<StatusAksiAdmin> {
+  const admin = await wajibAdmin();
+  const p = await cariResponden(teks(fd, 'id_peserta'));
+  if (!p) return { pesan: 'Responden tidak ditemukan.' };
+  const jenis = teks(fd, 'jenis') === 'posttest' ? 'posttest' : 'belajar';
+  if (jenis === 'posttest' && !p.posttest_dibuka_pada) return { pesan: 'Buka posttest untuk responden ini terlebih dahulu.' };
+  const { logAudit } = await koleksi();
+  const terakhir = await logAudit.findOne({ aksi: 'kirim_notifikasi', objek: p.id_peserta, waktu: { $gt: new Date(Date.now() - JEDA_NOTIFIKASI) } });
+  if (terakhir) return { pesan: 'Responden ini sudah dikirimi notifikasi dalam 6 jam terakhir. Coba lagi nanti agar tidak mengganggu.' };
+  return { sukses: await kirimPushOlehAdmin(admin.email, [p.respondent_id], jenis, p.id_peserta) };
 }
 
 // Hapus permanen: khusus super admin dan hanya akun "bukan sampel".

@@ -18,6 +18,7 @@ export const KOLEKSI = {
   tips: 'tips',
   instrumen: 'instrumen_tes',
   jawabanTes: 'jawaban_tes',
+  langgananPush: 'push_langganan',
 } as const;
 
 export async function pastikanIndeks(db: Db): Promise<void> {
@@ -54,6 +55,10 @@ export async function pastikanIndeks(db: Db): Promise<void> {
     k(KOLEKSI.logAudit).createIndex({ waktu: -1 }, { name: 'waktu_terbaru' }),
     k(KOLEKSI.tips).createIndex({ terbit: 1, urutan: 1 }, { name: 'terbit_urutan' }),
     k(KOLEKSI.jawabanTes).createIndex({ respondent_id: 1, jenis: 1 }, { unique: true, name: 'satu_per_responden' }),
+    k(KOLEKSI.langgananPush).createIndexes([
+      { key: { endpoint: 1 }, name: 'endpoint_unik', unique: true },
+      { key: { respondent_id: 1 }, name: 'per_responden' },
+    ]),
   ]);
 }
 

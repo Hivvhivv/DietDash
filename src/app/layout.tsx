@@ -20,7 +20,7 @@ const fontTangan = Caveat({
 export const metadata: Metadata = {
   title: { default: NAMA_SITUS, template: `%s — ${NAMA_SITUS}` },
   description: 'Website edukasi diet DASH untuk orang dewasa dengan hipertensi.',
-  icons: { icon: '/favicon.svg' },
+  icons: { icon: '/favicon.svg', apple: '/apple-touch-icon.png' },
 };
 
 export const viewport: Viewport = {

@@ -14,6 +14,7 @@ const DATA = [
   { data: 'Jawaban pretest dan posttest', tujuan: 'Mengukur pengetahuan sebelum dan sesudah mengikuti materi untuk penelitian; nilai tidak ditampilkan kepada Anda', akses: 'Peneliti', lama: 'Sesuai protokol etik, dalam bentuk ID peserta' },
   { data: 'Progres belajar (materi yang dibuka dan lama membaca)', tujuan: 'Memantau keterlaksanaan intervensi edukasi', akses: 'Peneliti', lama: 'Sesuai protokol etik, dalam bentuk ID peserta' },
   { data: 'Waktu akses dan lama membaca', tujuan: 'Melihat keterlibatan belajar', akses: 'Peneliti', lama: 'Sesuai protokol etik' },
+  { data: 'Alamat notifikasi perangkat (hanya bila Anda mengaktifkan notifikasi)', tujuan: 'Mengirim pengingat, misalnya saat posttest sudah bisa diisi', akses: 'Sistem; peneliti hanya melihat jumlah perangkat', lama: 'Sampai Anda mematikan notifikasi, menekan Keluar di perangkat itu, atau mengundurkan diri' },
 ];
 
 export default function Privasi() {
@@ -59,6 +60,12 @@ export default function Privasi() {
           <p>
             Centang pada “Checklist Harian” di menu Tips hanya tersimpan di perangkat Anda sendiri, tidak dikirim ke server
             atau tim peneliti, dan kembali kosong setiap hari.
+          </p>
+          <p>
+            Notifikasi pengingat bersifat pilihan. Bila Anda mengaktifkannya, peramban di ponsel Anda memberi alamat notifikasi
+            yang kami simpan untuk mengirim pengingat. Pesan dikirim lewat layanan notifikasi milik peramban (misalnya Google
+            untuk Chrome atau Apple untuk iPhone) dalam keadaan terenkripsi, dan isinya tidak memuat nama, nomor HP, atau data
+            kesehatan. Notifikasi bisa dimatikan kapan saja di menu Profil.
           </p>
           <p>
             Perlu Anda ketahui: terdaftar sebagai responden berarti Anda memiliki hipertensi. Karena itu, daftar nomor HP
