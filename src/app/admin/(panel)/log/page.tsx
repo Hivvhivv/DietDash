@@ -7,7 +7,7 @@ import { formatWaktu } from '@/lib/waktu';
 export const metadata: Metadata = { title: 'Log Aktivitas' };
 export const dynamic = 'force-dynamic';
 
-const PER_HALAMAN = 100;
+const PER_HALAMAN = 25;
 
 // Tampilan saja (CSV tetap mentah): kata_bergaris_bawah → spasi, ID database 24 heksadesimal disembunyikan.
 const rapikan = (t: string) =>
@@ -26,7 +26,7 @@ export default async function Log({ searchParams }: { searchParams: Promise<{ q?
   const { q = '', hal = '1' } = sp;
   const dari = tanggalValid(sp.dari);
   const sampai = tanggalValid(sp.sampai);
-  const halaman = Math.max(1, Number(hal) || 1);
+  const halamanMinta = Math.max(1, Math.floor(Number(hal)) || 1);
   const { logAudit } = await koleksi();
   const jenisAksi = ((await logAudit.distinct('aksi')) as string[]).sort();
   const aksi = jenisAksi.includes(sp.aksi ?? '') ? sp.aksi! : '';
@@ -44,16 +44,16 @@ export default async function Log({ searchParams }: { searchParams: Promise<{ q?
       },
     });
   const filter = syarat.length ? { $and: syarat } : {};
-  const [entri, total] = await Promise.all([
-    logAudit
-      .find(filter as Partial<DokLogAudit>)
-      .sort({ waktu: -1 })
-      .skip((halaman - 1) * PER_HALAMAN)
-      .limit(PER_HALAMAN)
-      .toArray(),
-    logAudit.countDocuments(filter as Partial<DokLogAudit>),
-  ]);
+  // Hitung dulu agar nomor halaman di URL yang melebihi jumlah halaman dibulatkan ke halaman terakhir.
+  const total = await logAudit.countDocuments(filter as Partial<DokLogAudit>);
   const jumlahHal = Math.max(1, Math.ceil(total / PER_HALAMAN));
+  const halaman = Math.min(halamanMinta, jumlahHal);
+  const entri = await logAudit
+    .find(filter as Partial<DokLogAudit>)
+    .sort({ waktu: -1 })
+    .skip((halaman - 1) * PER_HALAMAN)
+    .limit(PER_HALAMAN)
+    .toArray();
   const tautan = (h: number) =>
     `?${new URLSearchParams({ ...(q ? { q } : {}), ...(aksi ? { aksi } : {}), ...(dari ? { dari } : {}), ...(sampai ? { sampai } : {}), hal: String(h) })}`;
   const adaSaring = !!(q || aksi || dari || sampai);
@@ -100,7 +100,9 @@ export default async function Log({ searchParams }: { searchParams: Promise<{ q?
           </a>
         </div>
       </form>
-      <p role="status">{total} entri</p>
+      <p role="status">
+        {total ? `Menampilkan ${(halaman - 1) * PER_HALAMAN + 1}–${Math.min(halaman * PER_HALAMAN, total)} dari ${total} entri` : '0 entri'}
+      </p>
       <div className="tabel-gulir">
         <table className="tabel-admin">
           <thead>
@@ -115,7 +117,7 @@ export default async function Log({ searchParams }: { searchParams: Promise<{ q?
           <tbody>
             {entri.map((e) => (
               <tr key={e._id.toHexString()}>
-                <td>{formatWaktu(e.waktu)}</td>
+                <td className="sel-waktu">{formatWaktu(e.waktu)}</td>
                 <td>{e.admin}</td>
                 <td>{rapikan(e.aksi)}</td>
                 <td>{(e.objek && rapikan(e.objek)) || '—'}</td>
@@ -126,12 +128,28 @@ export default async function Log({ searchParams }: { searchParams: Promise<{ q?
         </table>
       </div>
       {jumlahHal > 1 && (
-        <nav aria-label="Halaman log" className="grup-tautan">
-          {halaman > 1 && <Link href={tautan(halaman - 1)}>‹ Sebelumnya</Link>}
-          <span>
+        <nav aria-label="Halaman log" className="monitor-halaman log-halaman">
+          {halaman > 1 ? (
+            <Link className="tombol tombol-sekunder tombol-kecil" href={tautan(halaman - 1)}>
+              ‹ Sebelumnya
+            </Link>
+          ) : (
+            <span className="tombol tombol-sekunder tombol-kecil" aria-disabled="true">
+              ‹ Sebelumnya
+            </span>
+          )}
+          <span className="label-kecil" aria-current="page">
             Halaman {halaman} dari {jumlahHal}
           </span>
-          {halaman < jumlahHal && <Link href={tautan(halaman + 1)}>Berikutnya ›</Link>}
+          {halaman < jumlahHal ? (
+            <Link className="tombol tombol-sekunder tombol-kecil" href={tautan(halaman + 1)}>
+              Berikutnya ›
+            </Link>
+          ) : (
+            <span className="tombol tombol-sekunder tombol-kecil" aria-disabled="true">
+              Berikutnya ›
+            </span>
+          )}
         </nav>
       )}
     </>

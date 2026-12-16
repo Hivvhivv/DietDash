@@ -112,7 +112,8 @@ export default async function KelolaTips({ searchParams }: { searchParams: Promi
       </section>
 
       {contoh > 0 && (
-        <section className="bagian-kartu" aria-labelledby="judul-hapus-contoh-tips">
+        <section className="zona-bahaya" aria-labelledby="judul-hapus-contoh-tips">
+          <p className="zona-bahaya-label">⚠ Zona berbahaya</p>
           <h2 id="judul-hapus-contoh-tips">Hapus Tips Contoh</h2>
           <p>
             Ada {contoh} tips contoh (🧪) dari benih awal. Hapus sebelum website diberikan kepada responden bila belum ditinjau ahli.
@@ -121,7 +122,7 @@ export default async function KelolaTips({ searchParams }: { searchParams: Promi
           <FormAksi aksi={aksiHapusTipsContoh} label="Hapus semua tips contoh" bahaya konfirmasi="Hapus semua tips contoh?">
             <div className="bidang">
               <label htmlFor="konfirmasi-tips">Ketik HAPUS untuk mengonfirmasi</label>
-              <input id="konfirmasi-tips" name="konfirmasi" autoComplete="off" />
+              <input id="konfirmasi-tips" name="konfirmasi" autoComplete="off" required />
             </div>
           </FormAksi>
         </section>

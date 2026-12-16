@@ -6,9 +6,10 @@ import { useActionState, useEffect, useId, useRef, useState } from 'react';
 import { aksiEditResponden, aksiHapusResponden, aksiResetToken, aksiStatusAkun, type StatusAksiAdmin } from '@/app/admin/aksi-responden';
 import Ikon from '../Ikon';
 import { Pesan } from '../belajar/Bidang';
+import LihatKodeAkses from './LihatKodeAkses';
 import type { BarisResponden } from './TabelResponden';
 
-type Jenis = 'edit' | 'reset' | 'status' | 'hapus';
+type Jenis = 'kode' | 'edit' | 'reset' | 'status' | 'hapus';
 
 export function Dialog({ judul, buka, tutup, children }: { judul: string; buka: boolean; tutup: () => void; children: React.ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -186,9 +187,9 @@ function FormHapus({ b, tutup }: { b: BarisResponden; tutup: () => void }) {
   );
 }
 
-const JUDUL: Record<Jenis, string> = { edit: 'Edit responden', reset: 'Reset kode akses', status: 'Status akun', hapus: 'Hapus akun' };
+const JUDUL: Record<Jenis, string> = { kode: 'Kode akses', edit: 'Edit responden', reset: 'Reset kode akses', status: 'Status akun', hapus: 'Hapus akun' };
 
-// Aksi per baris List Responden: tombol Detail + "⋯" (dialog berisi aksi lain). Cetak Kartu & Hapus hanya untuk super admin.
+// Aksi per baris List Responden: tombol Detail + "⋯" (dialog berisi aksi lain). Lihat kode, Cetak Kartu & Hapus hanya untuk super admin.
 export default function AksiResponden({ b, superAdmin }: { b: BarisResponden; superAdmin: boolean }) {
   const [buka, setBuka] = useState<Jenis | 'menu' | null>(null);
   const tutup = () => setBuka(null);
@@ -201,6 +202,13 @@ export default function AksiResponden({ b, superAdmin }: { b: BarisResponden; su
       <Dialog judul={`${buka === 'menu' ? 'Aksi' : buka ? JUDUL[buka] : ''} · ${b.id_peserta}`} buka={buka !== null} tutup={tutup}>
         {buka === 'menu' && (
           <ul className="menu-aksi">
+            {superAdmin && b.punya_kode && (
+              <li>
+                <button type="button" onClick={() => setBuka('kode')}>
+                  Lihat / salin kode akses
+                </button>
+              </li>
+            )}
             <li>
               <button type="button" onClick={() => setBuka('edit')}>
                 Edit data
@@ -231,6 +239,12 @@ export default function AksiResponden({ b, superAdmin }: { b: BarisResponden; su
               </li>
             )}
           </ul>
+        )}
+        {buka === 'kode' && (
+          <>
+            <p className="label-kecil">Kode diambil dari server saat Anda menekan Tampilkan atau Salin, dan setiap pembukaan tercatat di log.</p>
+            <LihatKodeAkses idPeserta={b.id_peserta} />
+          </>
         )}
         {buka === 'edit' && <FormEdit b={b} tutup={tutup} />}
         {buka === 'reset' && <FormReset b={b} />}

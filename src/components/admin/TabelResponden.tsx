@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import AksiResponden from './AksiResponden';
 import { LABEL_AKSES, SaringLipat, labelHari, labelPerhatian } from './AlatTabel';
-import LihatKodeAkses from './LihatKodeAkses';
 
 export interface BarisResponden {
   id_peserta: string;
@@ -187,7 +186,7 @@ export default function TabelResponden({ baris, superAdmin, batasTidakAktif }: {
               <th scope="col">Responden</th>
               <th scope="col">Status</th>
               <th scope="col">Progres</th>
-              <th scope="col">Pretest / Posttest</th>
+              <th scope="col">Tes</th>
               <th scope="col">Terakhir Aktif</th>
               <th scope="col">Aksi</th>
             </tr>
@@ -204,12 +203,7 @@ export default function TabelResponden({ baris, superAdmin, batasTidakAktif }: {
                     <span className="label-kecil">
                       {b.id_peserta} · {b.nomor_samar}
                     </span>
-                    {superAdmin &&
-                      (b.punya_kode ? (
-                        <LihatKodeAkses idPeserta={b.id_peserta} ringkas />
-                      ) : (
-                        <span className="label-kecil">Kode belum tersimpan (Reset Kode)</span>
-                      ))}
+                    {superAdmin && !b.punya_kode && <span className="label-kecil">Kode belum tersimpan</span>}
                   </th>
                   <td data-label="Status">
                     <span className={`lencana ${b.status_akun === 'aktif' ? 'lencana-materi-selesai' : 'lencana-materi-terkunci'}`}>
@@ -231,8 +225,9 @@ export default function TabelResponden({ baris, superAdmin, batasTidakAktif }: {
                       <span className="label-kecil">{b.status_belajar === 'selesai' ? 'Semua materi selesai' : labelHari(b.hari_ke, b.batas_hari)}</span>
                     </span>
                   </td>
-                  <td data-label="Pretest / Posttest">
-                    {b.pretest ? '✓' : '○'} Pre · {b.posttest ? '✓' : '○'} Post
+                  <td data-label="Pretest / Posttest" className="sel-tes">
+                    <span>{b.pretest ? '✓' : '○'} Pretest</span>
+                    <span>{b.posttest ? '✓' : '○'} Posttest</span>
                   </td>
                   <td data-label="Terakhir aktif">
                     {b.terakhir_relatif}

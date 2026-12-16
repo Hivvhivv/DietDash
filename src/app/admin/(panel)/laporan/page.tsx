@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { wajibAdmin } from '@/lib/admin-auth';
 import { ringkasanDashboard } from '@/lib/monitor';
+import { formatDurasi } from '@/lib/waktu';
 
 export const metadata: Metadata = { title: 'Laporan & Statistik' };
 export const dynamic = 'force-dynamic';
@@ -82,7 +83,7 @@ export default async function Laporan() {
                   </th>
                   <td>{m.selesai}</td>
                   <td>{m.persen}%</td>
-                  <td>{m.rata_menit_baca === null ? '—' : `${m.rata_menit_baca.toLocaleString('id-ID')} menit`}</td>
+                  <td>{m.rata_detik_baca === null ? '—' : formatDurasi(m.rata_detik_baca)}</td>
                 </tr>
               ))}
             </tbody>

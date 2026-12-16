@@ -168,8 +168,10 @@ export default function TabelMonitor({ baris, batasTidakAktif }: { baris: BarisM
                         </span>
                         <span className="label-kecil">
                           {b.selesai}/{b.total} materi · {LABEL_BELAJAR[b.status_belajar]}
-                          {b.status_belajar !== 'selesai' && b.materi_berikutnya !== '—' && ` · Berikutnya: ${b.materi_berikutnya}`}
                         </span>
+                        {b.status_belajar !== 'selesai' && b.materi_berikutnya !== '—' && (
+                          <span className="label-kecil">Berikutnya: {b.materi_berikutnya}</span>
+                        )}
                       </span>
                     )}
                   </td>
@@ -179,7 +181,7 @@ export default function TabelMonitor({ baris, batasTidakAktif }: { baris: BarisM
                     {hariIni && <span className="lencana lencana-materi-selesai">● Aktif hari ini</span>}
                     {perhatian && <span className="lencana lencana-peringatan">⚠ {labelPerhatian(b, batasTidakAktif)}</span>}
                   </td>
-                  <td data-label="Pretest">{b.pretest ? '✓ Selesai' : 'Belum'}</td>
+                  <td data-label="Pretest">{b.pretest ? '✓ Selesai' : '○ Belum'}</td>
                   <td>
                     {b.href && (
                       <Link className="tombol tombol-sekunder tombol-kecil" href={b.href}>

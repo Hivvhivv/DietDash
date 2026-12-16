@@ -143,7 +143,7 @@ export async function ringkasanDashboard() {
       kunci: m.kunci,
       selesai: milik.length,
       persen: sampel.length ? Math.round((milik.length / sampel.length) * 100) : 0,
-      rata_menit_baca: detik.length ? Math.round(detik.reduce((n, x) => n + x, 0) / detik.length / 6) / 10 : null,
+      rata_detik_baca: detik.length ? Math.round(detik.reduce((n, x) => n + x, 0) / detik.length) : null,
     };
   });
 
