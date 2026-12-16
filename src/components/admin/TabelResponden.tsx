@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import AksiResponden from './AksiResponden';
+import { LABEL_AKSES, SaringLipat, labelHari, labelPerhatian } from './AlatTabel';
 import LihatKodeAkses from './LihatKodeAkses';
 
 export interface BarisResponden {
@@ -43,7 +44,6 @@ const URUT: Record<Urut, (a: BarisResponden, b: BarisResponden) => number> = {
   progres_tinggi: (a, b) => b.persen - a.persen,
   nama: (a, b) => a.nama.localeCompare(b.nama, 'id'),
 };
-const LABEL_AKSES = { aktif: 'Aktif', nonaktif: 'Nonaktif', mundur: 'Mundur' } as const;
 const PER_HALAMAN = 10;
 
 function normalkanNomor(masukan: string): string | null {
@@ -66,7 +66,7 @@ function daftarHalaman(kini: number, akhir: number): (number | '…')[] {
 }
 
 // List Responden (Manajemen Pengguna). Pencarian di peramban: kata kunci tidak masuk URL atau log server.
-export default function TabelResponden({ baris, superAdmin }: { baris: BarisResponden[]; superAdmin: boolean }) {
+export default function TabelResponden({ baris, superAdmin, batasTidakAktif }: { baris: BarisResponden[]; superAdmin: boolean; batasTidakAktif: number }) {
   const [cari, setCari] = useState('');
   const [hashCari, setHashCari] = useState<string | null>(null);
   const [akses, setAkses] = useState<Akses>('semua');
@@ -120,12 +120,13 @@ export default function TabelResponden({ baris, superAdmin }: { baris: BarisResp
           <p className="petunjuk" id="petunjuk-cari-responden">Nomor HP: ketik lengkap, atau 4 digit awal/akhir.</p>
           <input id="cari-responden" type="search" value={cari} onChange={(e) => ubah(setCari)(e.target.value)} placeholder="mis. DS-0012 atau 0812…" autoComplete="off" aria-describedby="petunjuk-cari-responden" />
         </div>
+        <SaringLipat aktif={[akses !== 'semua', progres !== 'semua', kelompok !== 'semua', urut !== 'id'].filter(Boolean).length}>
         <div className="bidang">
-          <label htmlFor="saring-akses">Status akses</label>
+          <label htmlFor="saring-akses">Status akun</label>
           <select id="saring-akses" value={akses} onChange={(e) => ubah(setAkses)(e.target.value as Akses)}>
             <option value="semua">Semua</option>
-            <option value="aktif">Aktif</option>
-            <option value="nonaktif">Nonaktif</option>
+            <option value="aktif">Akun aktif</option>
+            <option value="nonaktif">Akun nonaktif</option>
             <option value="mundur">Mengundurkan diri</option>
           </select>
         </div>
@@ -172,21 +173,20 @@ export default function TabelResponden({ baris, superAdmin }: { baris: BarisResp
         >
           ↺ Reset
         </button>
+        </SaringLipat>
       </div>
 
       <p className="label-kecil" aria-live="polite">
         {tersaring.length} responden
       </p>
 
-      <div className="tabel-gulir" role="region" aria-label="List responden" tabIndex={0}>
-        <table className="tabel-admin tabel-monitor tabel-responden">
+      <div className="tabel-gulir tabel-gulir-kartu" role="region" aria-label="List responden" tabIndex={0}>
+        <table className="tabel-admin tabel-monitor tabel-responden tabel-kartu">
           <thead>
             <tr>
-              <th scope="col">ID Responden</th>
-              {superAdmin && <th scope="col">Kode Akses</th>}
-              <th scope="col">Status Akses</th>
-              <th scope="col">Hari ke-</th>
-              <th scope="col">Kelengkapan</th>
+              <th scope="col">Responden</th>
+              <th scope="col">Status</th>
+              <th scope="col">Progres</th>
               <th scope="col">Pretest / Posttest</th>
               <th scope="col">Terakhir Aktif</th>
               <th scope="col">Aksi</th>
@@ -198,32 +198,27 @@ export default function TabelResponden({ baris, superAdmin }: { baris: BarisResp
               return (
                 <tr key={b.id_peserta}>
                   <th scope="row">
-                    <Link href={`/admin/responden/${b.id_peserta}/`} className="tabel-responden-id">
-                      {b.id_peserta}
+                    <Link href={`/admin/responden/${b.id_peserta}/`} className="tabel-responden-nama">
+                      {b.nama}
                     </Link>
-                    <span className="tabel-responden-nama">{b.nama}</span>
-                    <span className="label-kecil">{b.nomor_samar}</span>
-                  </th>
-                  {superAdmin && (
-                    <td>
-                      {b.punya_kode ? (
+                    <span className="label-kecil">
+                      {b.id_peserta} · {b.nomor_samar}
+                    </span>
+                    {superAdmin &&
+                      (b.punya_kode ? (
                         <LihatKodeAkses idPeserta={b.id_peserta} ringkas />
                       ) : (
-                        <span className="label-kecil">Belum tersedia — buat kode baru (Reset Kode)</span>
-                      )}
-                    </td>
-                  )}
-                  <td>
+                        <span className="label-kecil">Kode belum tersimpan (Reset Kode)</span>
+                      ))}
+                  </th>
+                  <td data-label="Status">
                     <span className={`lencana ${b.status_akun === 'aktif' ? 'lencana-materi-selesai' : 'lencana-materi-terkunci'}`}>
-                      {b.status_akun === 'aktif' ? '●' : b.status_akun === 'mundur' ? '↩' : '⛔'} {LABEL_AKSES[b.status_akun]}
+                      {b.status_akun === 'aktif' ? '✓' : b.status_akun === 'mundur' ? '↩' : '⛔'} {LABEL_AKSES[b.status_akun]}
                     </span>
                     {!b.sampel && <span className="label-kecil">Bukan sampel</span>}
-                    {perhatian && <span className="lencana lencana-peringatan">⚠ {b.tidak_aktif ? 'Tidak aktif' : b.lewat_batas ? 'Lewat batas' : 'Dekat batas'}</span>}
+                    {perhatian && <span className="lencana lencana-peringatan">⚠ {labelPerhatian(b, batasTidakAktif)}</span>}
                   </td>
-                  <td>
-                    {b.status_belajar === 'selesai' ? '—' : `${b.hari_ke}/${b.batas_hari}`}
-                  </td>
-                  <td>
+                  <td data-label="Progres">
                     <span className="monitor-progres">
                       <span className="monitor-progres-baris">
                         <strong>
@@ -233,15 +228,15 @@ export default function TabelResponden({ baris, superAdmin }: { baris: BarisResp
                           <span style={{ width: `${b.persen}%` }} />
                         </span>
                       </span>
+                      <span className="label-kecil">{b.status_belajar === 'selesai' ? 'Semua materi selesai' : labelHari(b.hari_ke, b.batas_hari)}</span>
                     </span>
                   </td>
-                  <td className="tabel-responden-prepost">
-                    <span>{b.pretest ? 'Selesai' : 'Belum'} /</span>
-                    <span>{b.posttest ? 'Selesai' : 'Belum'}</span>
+                  <td data-label="Pretest / Posttest">
+                    {b.pretest ? '✓' : '○'} Pre · {b.posttest ? '✓' : '○'} Post
                   </td>
-                  <td>
-                    {b.terakhir_aktif}
-                    <span className="label-kecil">{b.terakhir_relatif}</span>
+                  <td data-label="Terakhir aktif">
+                    {b.terakhir_relatif}
+                    <span className="label-kecil">{b.terakhir_aktif}</span>
                   </td>
                   <td>
                     <AksiResponden b={b} superAdmin={superAdmin} />
@@ -251,7 +246,7 @@ export default function TabelResponden({ baris, superAdmin }: { baris: BarisResp
             })}
             {tampil.length === 0 && (
               <tr>
-                <td colSpan={8}>Tidak ada responden yang cocok dengan pencarian atau saringan.</td>
+                <td colSpan={6}>Tidak ada responden yang cocok dengan pencarian atau saringan.</td>
               </tr>
             )}
           </tbody>

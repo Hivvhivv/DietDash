@@ -18,7 +18,7 @@ import { validasiVersi, versiKerja } from '@/lib/konten-admin';
 import { ambilPengaturan } from '@/lib/pengaturan';
 import { formatWaktu } from '@/lib/waktu';
 
-export const metadata: Metadata = { title: 'Kelola Modul' };
+export const metadata: Metadata = { title: 'Kelola Modul & Materi' };
 export const dynamic = 'force-dynamic';
 
 const PESAN: Record<string, string> = {
@@ -29,7 +29,8 @@ const PESAN: Record<string, string> = {
   'modul-diarsipkan': 'Modul sudah dipakai responden, jadi diarsipkan (disembunyikan), bukan dihapus.',
 };
 
-function TombolGeser({ aksi, data }: { aksi: (fd: FormData) => Promise<void>; data: Record<string, string> }) {
+// ↑ nonaktif untuk item pertama, ↓ untuk item terakhir.
+function TombolGeser({ aksi, data, label, pertama, terakhir }: { aksi: (fd: FormData) => Promise<void>; data: Record<string, string>; label: string; pertama: boolean; terakhir: boolean }) {
   return (
     <span className="grup-geser">
       {(['naik', 'turun'] as const).map((arah) => (
@@ -38,7 +39,7 @@ function TombolGeser({ aksi, data }: { aksi: (fd: FormData) => Promise<void>; da
             <input key={k} type="hidden" name={k} value={v} />
           ))}
           <input type="hidden" name="arah" value={arah} />
-          <button type="submit" className="tombol tombol-sekunder tombol-ikon" aria-label={`Geser ${arah}`}>
+          <button type="submit" className="tombol-geser" aria-label={`Geser ${label} ${arah}`} disabled={arah === 'naik' ? pertama : terakhir}>
             {arah === 'naik' ? '↑' : '↓'}
           </button>
         </form>
@@ -47,21 +48,32 @@ function TombolGeser({ aksi, data }: { aksi: (fd: FormData) => Promise<void>; da
   );
 }
 
-export default async function Konten({ searchParams }: { searchParams: Promise<{ pesan?: string }> }) {
+// Kelola Modul & Materi dalam satu halaman (dulu dua menu). Tanpa versi kerja, konten aktif tampil hanya baca.
+export default async function Konten({ searchParams }: { searchParams: Promise<{ pesan?: string; q?: string }> }) {
   const admin = await wajibAdmin();
-  const { pesan } = await searchParams;
+  const { pesan, q = '' } = await searchParams;
   const [kerja, aktif, atur] = await Promise.all([versiKerja(), versiAktif(), ambilPengaturan()]);
-  const struktur = kerja ? await ambilStruktur(kerja._id) : null;
+  const versiTampil = kerja ?? aktif;
+  const struktur = versiTampil ? await ambilStruktur(versiTampil._id) : null;
+  const cari = q.trim().toLowerCase();
+  const cocok = (t: string) => t.toLowerCase().includes(cari);
+  const modulTampil = (struktur?.modul ?? []).flatMap((md) => {
+    if (!cari || cocok(md.judul)) return [{ md, materi: md.materi }];
+    const materi = md.materi.filter((m) => cocok(m.judul) || m.nomor === cari);
+    return materi.length ? [{ md, materi }] : [];
+  });
   const masalah = kerja ? await validasiVersi(kerja._id) : [];
   const { modul } = await koleksi();
   const arsip = kerja ? await modul.find({ version_id: kerja._id, diarsipkan: true }).sort({ urutan: 1 }).toArray() : [];
   const bolehUbah = !!kerja && (kerja.jenis === 'biasa' || admin.peran === 'super_admin');
+  // Urutan hanya bisa digeser saat daftar tidak disaring pencarian.
+  const bolehGeser = bolehUbah && !cari;
 
   return (
     <>
       <div className="dasbor-kepala">
-        <h1>Kelola Modul</h1>
-        <p>Versi konten, modul, dan materi di dalamnya. Materi juga bisa dikelola dari menu Kelola Materi.</p>
+        <h1>Kelola Modul & Materi</h1>
+        <p>Versi konten, modul, dan materi di dalamnya dalam satu halaman.</p>
       </div>
       {pesan && PESAN[pesan] && (
         <p className="pesan-sukses" role="status">
@@ -165,23 +177,48 @@ export default async function Konten({ searchParams }: { searchParams: Promise<{
               </Link>
             )}
           </div>
+          <p className="label-kecil">
+            {struktur.materi.length} materi dalam {struktur.modul.length} modul · {versiTampil!.label}
+            {!kerja && ' (hanya baca — buat versi kerja di atas untuk mengedit)'}
+          </p>
+          <form method="get" className="form-admin form-saring konten-cari" role="search">
+            <div className="bidang">
+              <label htmlFor="cari-konten">Cari judul modul atau materi</label>
+              <input id="cari-konten" name="q" type="search" defaultValue={q} placeholder="mis. garam atau 2.1" />
+            </div>
+            <button type="submit" className="tombol tombol-sekunder">
+              Cari
+            </button>
+            {cari && (
+              <Link className="tombol tombol-sekunder" href="/admin/konten/">
+                Hapus pencarian
+              </Link>
+            )}
+          </form>
+          {cari && (
+            <p role="status">
+              {modulTampil.length ? `Hasil untuk “${q.trim()}”. Urutan tidak bisa digeser selama pencarian aktif.` : `Tidak ada modul atau materi yang cocok dengan “${q.trim()}”.`}
+            </p>
+          )}
           {struktur.modul.length === 0 && <p>Belum ada modul.</p>}
           <ol className="daftar-konten">
-            {struktur.modul.map((md) => (
+            {modulTampil.map(({ md, materi }) => (
               <li key={md.kunci} className="kartu">
                 <div className="baris-konten">
                   <h3>
                     Modul {md.nomor}. {md.judul}
                   </h3>
                   <span className="grup-tombol">
-                    {bolehUbah && <TombolGeser aksi={aksiGeserModul} data={{ kunci: md.kunci }} />}
+                    {bolehGeser && (
+                      <TombolGeser aksi={aksiGeserModul} data={{ kunci: md.kunci }} label={`Modul ${md.nomor}`} pertama={md.nomor === 1} terakhir={md.nomor === struktur.modul.length} />
+                    )}
                     <Link className="tombol tombol-sekunder tombol-kecil" href={`/admin/konten/modul/${md.kunci}/`}>
                       {bolehUbah ? 'Edit modul' : 'Lihat'}
                     </Link>
                   </span>
                 </div>
                 <ol className="daftar-konten-materi">
-                  {md.materi.map((m) => (
+                  {materi.map((m) => (
                     <li key={m.kunci}>
                       <span>
                         <strong>{m.nomor}</strong> {m.judul}{' '}
@@ -190,12 +227,21 @@ export default async function Konten({ searchParams }: { searchParams: Promise<{
                         </span>
                       </span>
                       <span className="grup-tombol">
-                        {bolehUbah && <TombolGeser aksi={aksiGeserMateri} data={{ kunci: m.kunci, modul: md.kunci }} />}
-                        <Link href={`/admin/konten/materi/${m.kunci}/`}>Edit</Link>
+                        {bolehGeser && (
+                          <TombolGeser
+                            aksi={aksiGeserMateri}
+                            data={{ kunci: m.kunci, modul: md.kunci }}
+                            label={`Materi ${m.nomor}`}
+                            pertama={m.urutan_dalam_modul === 1}
+                            terakhir={m.urutan_dalam_modul === m.jumlah_dalam_modul}
+                          />
+                        )}
+                        {bolehUbah && <Link href={`/admin/konten/materi/${m.kunci}/`}>Edit</Link>}
                         <Link href={`/admin/konten/pratinjau/${m.kunci}/`}>Pratinjau</Link>
                       </span>
                     </li>
                   ))}
+                  {materi.length === 0 && <li className="label-kecil">Belum ada materi.</li>}
                 </ol>
                 {bolehUbah && (
                   <Link className="tautan-panah" href={`/admin/konten/materi/baru/?modul=${md.kunci}`}>

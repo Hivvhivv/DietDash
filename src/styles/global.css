@@ -196,13 +196,48 @@ a:hover {
   gap: 0.75rem;
 }
 
-/* Tombol di samping formulir saring: sejajar bawah, tidak ikut memanjang setinggi formulir. */
-.grup-tombol-bawah {
-  align-items: flex-end;
+/* Pengaturan: kotak angka sejajar dalam kisi (petunjuk di atas kotak agar kotak segaris), satuan di kanan. */
+.bidang-angka-baris {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem 1.5rem;
 }
 
-.grup-tombol-bawah > .tombol {
-  margin-bottom: 1rem;
+.bidang-angka-baris .bidang {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  margin: 0;
+}
+
+.input-satuan {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.input-satuan input {
+  width: 7rem;
+}
+
+.input-satuan > span {
+  font-weight: 600;
+  color: var(--warna-teks-sekunder);
+}
+
+/* Saringan Log Aktivitas: kolom berjajar, tombol sejajar bawah. */
+.log-saring {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: end;
+  gap: 0.5rem 1rem;
+}
+
+.log-saring .bidang {
+  margin: 0;
+}
+
+.log-saring .grup-tombol {
+  grid-column: 1 / -1;
 }
 
 /* Kartu & kotak */
@@ -1610,11 +1645,39 @@ main:focus {
   border-color: #f0d9a8;
 }
 
+/* Bentuk sama dengan .kotak / .kotak-peringatan; hanya warnanya yang berbeda. */
 .kotak-info {
+  margin: 1rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid #c9dcf2;
+  border-radius: 18px;
   background: #eef4fb;
-  border-left: 6px solid var(--warna-fokus);
-  border-radius: var(--radius);
-  padding: 0.75rem 1rem;
+}
+
+/* Kartu tindakan yang tidak bisa dibatalkan (mis. Hapus Konten Contoh). */
+.zona-bahaya {
+  padding: 1.25rem 1.4rem;
+  border: 2px solid var(--warna-salah);
+  border-radius: 18px;
+  background: var(--warna-salah-muda);
+}
+
+.zona-bahaya h2 {
+  margin: 0 0 0.75rem;
+  color: var(--warna-salah);
+}
+
+.zona-bahaya-label {
+  margin: 0 0 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--warna-salah);
+}
+
+.zona-bahaya .form-admin {
+  max-width: 36rem;
 }
 
 .gambar-materi {
@@ -1755,6 +1818,45 @@ main:focus {
 .grup-geser {
   display: inline-flex;
   gap: 0.25rem;
+}
+
+/* Tombol geser urutan (panel admin, lebih ringkas dari tombol biasa). */
+.tombol-geser {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1.5px solid var(--warna-garis);
+  border-radius: 10px;
+  background: var(--warna-permukaan);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--warna-utama-tua);
+  cursor: pointer;
+}
+
+.tombol-geser:hover:not(:disabled) {
+  border-color: var(--warna-utama);
+  background: var(--warna-utama-muda);
+}
+
+.tombol-geser:disabled {
+  color: #b5c2ba;
+  cursor: not-allowed;
+}
+
+.konten-cari {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 0.75rem;
+}
+
+.konten-cari .bidang {
+  flex: 1 1 16rem;
+  margin: 0;
 }
 
 .tombol-ikon {
@@ -2514,6 +2616,40 @@ main:focus {
   min-width: 0;
 }
 
+/* HP/tablet: satu bilah atas saja (merek · lonceng · avatar · Menu). */
+.panel-sisi-alat {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+@media (max-width: 63.99rem) {
+  .panel-atas {
+    display: none;
+  }
+
+  .panel-sisi {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    max-height: 100dvh;
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 29.99rem) {
+  .panel-sisi .panel-merek-peran {
+    display: none;
+  }
+}
+
+@media (min-width: 64rem) {
+  .panel-sisi-alat {
+    display: none;
+  }
+}
+
 .panel-atas {
   display: flex;
   align-items: center;
@@ -2827,8 +2963,8 @@ main:focus {
 }
 
 .grafik-garis-sumbu {
-  font-size: 12px;
-  fill: #6b7a72;
+  font-size: 15px;
+  fill: #56645c;
 }
 
 .grafik-garis-area {
@@ -2868,15 +3004,38 @@ main:focus {
   margin-top: 0;
 }
 
-@media (min-width: 40rem) {
+/* Kartu angka: 2×2 di HP/tablet, sebaris empat di layar lebar. */
+@media (min-width: 30rem) {
   .kartu-stat {
-    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 72rem) {
+  .kartu-stat {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Dua kartu grafik sama tinggi; grafik tren mengisi ruang kartunya. */
+.dasbor-dua {
+  align-items: stretch;
+}
+
+.dasbor-dua > .kartu-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.dasbor-dua .grafik-garis {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+@media (min-width: 72rem) {
   .dasbor-dua {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 
@@ -4854,15 +5013,6 @@ a.beranda-kartu:hover .beranda-kartu-panah {
 .tabel-monitor td {
   vertical-align: middle;
 }
-
-/* Kolom Aksi (Detail) menempel di kanan agar tidak perlu menggeser tabel lebar. */
-.tabel-monitor tr > :last-child {
-  position: sticky;
-  right: 0;
-  background: var(--warna-permukaan);
-  box-shadow: -8px 0 8px -8px rgba(31, 42, 36, 0.25);
-}
-
 .tabel-monitor td .lencana,
 .tabel-monitor td .label-kecil {
   display: block;
@@ -4886,6 +5036,7 @@ a.beranda-kartu:hover .beranda-kartu-panah {
 }
 
 .monitor-avatar {
+  position: relative;
   flex: none;
   display: grid;
   place-items: center;
@@ -4895,6 +5046,93 @@ a.beranda-kartu:hover .beranda-kartu-panah {
   background: var(--warna-utama-muda);
   color: var(--warna-utama-tua);
   font-weight: 800;
+}
+
+/* Titik hijau: aktif dalam 24 jam terakhir (teksnya ada di lencana "Aktif hari ini"). */
+.monitor-avatar-aktif::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--warna-permukaan);
+  border-radius: 50%;
+  background: var(--warna-benar);
+}
+
+/* Tombol "Filter" hanya di HP; di layar lebar isi saringan ikut kisi .monitor-saring. */
+.saring-tombol {
+  justify-self: start;
+}
+
+.saring-isi {
+  display: contents;
+}
+
+@media (max-width: 47.99rem) {
+  .saring-isi {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .saring-isi:not([data-buka='ya']) {
+    display: none;
+  }
+}
+
+@media (min-width: 48rem) {
+  .saring-tombol {
+    display: none;
+  }
+}
+
+/* Tabel → kartu per baris di HP. Sel memakai data-label sebagai judul kecil. */
+@media (max-width: 47.99rem) {
+  .tabel-gulir-kartu {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+  }
+
+  .tabel-kartu thead {
+    display: none;
+  }
+
+  .tabel-kartu,
+  .tabel-kartu tbody,
+  .tabel-kartu tr,
+  .tabel-kartu th,
+  .tabel-kartu td {
+    display: block;
+    width: 100%;
+  }
+
+  .tabel-kartu tr {
+    margin-bottom: 0.75rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--warna-garis);
+    border-radius: 14px;
+    background: var(--warna-permukaan);
+  }
+
+  .tabel-kartu th,
+  .tabel-kartu td {
+    padding: 0.35rem 0;
+    border: 0;
+  }
+
+  .tabel-kartu td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--warna-teks-sekunder);
+  }
+
+  .tabel-kartu .monitor-progres {
+    min-width: 0;
+  }
 }
 
 .monitor-progres {
@@ -5087,8 +5325,17 @@ a.beranda-kartu:hover .beranda-kartu-panah {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem 0.75rem;
-  margin: 1rem 0 0;
+  gap: 0.35rem 1rem;
+  margin: auto 0 0;
+  padding-top: 1rem;
+}
+
+/* Satu entri legenda (titik + teks) tidak boleh patah baris. */
+.grafik-dua-legenda > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
 }
 
 .grafik-dua-titik {
@@ -5669,10 +5916,7 @@ a.beranda-kartu:hover .beranda-kartu-panah {
 
 .tabel-responden-nama {
   display: block;
-  margin-top: 0.15rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
 }
 
 .tabel-responden th[scope='row'] .label-kecil,
@@ -5701,15 +5945,53 @@ a.beranda-kartu:hover .beranda-kartu-panah {
 }
 
 .aksi-responden {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.3rem;
-  min-width: 13.5rem;
+  display: flex;
+  gap: 0.35rem;
 }
 
-.tabel-responden-prepost span {
-  display: block;
-  white-space: nowrap;
+.tombol-lain {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+/* Daftar aksi di dialog "⋯" */
+.menu-aksi {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-aksi button,
+.menu-aksi a {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--sentuh-min);
+  padding: 0 1rem;
+  border: 1px solid var(--warna-garis);
+  border-radius: 12px;
+  background: var(--warna-permukaan);
+  font: inherit;
+  font-weight: 600;
+  color: var(--warna-teks);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.menu-aksi button:hover,
+.menu-aksi a:hover {
+  background: var(--warna-utama-muda);
+}
+
+.menu-aksi .menu-aksi-bahaya {
+  color: var(--warna-salah);
+}
+
+.menu-aksi .menu-aksi-bahaya:hover {
+  background: var(--warna-salah-muda);
 }
 
 .aksi-responden .tombol {
@@ -7767,8 +8049,69 @@ a.materi-sisi-item:hover {
 }
 
 /* ===== Kelola Tips (admin) ===== */
+.kartu-tips-ringkas {
+  padding: 0.75rem 1rem;
+}
+
 .baris-tips h3 {
   margin: 0 0 0.2rem;
+  font-size: 1.05rem;
+}
+
+@media (min-width: 48rem) {
+  .baris-tips {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .baris-tips .aksi-tips {
+    flex: none;
+    margin-top: 0;
+  }
+}
+
+/* Menu "⋯" berbasis <details> (tanpa JavaScript): panel kecil di bawah tombol. */
+.menu-lain {
+  position: relative;
+}
+
+.menu-lain > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.menu-lain > summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu-lain-isi {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  z-index: 10;
+  min-width: 16rem;
+  padding: 0.5rem;
+  border: 1px solid var(--warna-garis);
+  border-radius: 14px;
+  background: var(--warna-permukaan);
+  box-shadow: 0 12px 30px rgba(31, 42, 36, 0.15);
+}
+
+.menu-aksi form {
+  display: block;
+  margin: 0;
+}
+
+.menu-lain-isi .tombol-bahaya {
+  border-color: var(--warna-garis);
+  background: var(--warna-permukaan);
+  color: var(--warna-salah);
+}
+
+.menu-lain-isi .tombol-bahaya:hover {
+  background: var(--warna-salah-muda);
 }
 
 .baris-tips .label-kecil {

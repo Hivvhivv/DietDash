@@ -121,7 +121,7 @@ export default async function ManajemenPengguna() {
               </a>
             </>
           )}
-          <a className="tombol tombol-kecil" href="/admin/cetak/?mode=daftar" target="_blank" rel="noopener">
+          <a className="tombol tombol-sekunder tombol-kecil" href="/admin/cetak/?mode=daftar" target="_blank" rel="noopener">
             Ekspor PDF
           </a>
         </div>
@@ -200,7 +200,7 @@ export default async function ManajemenPengguna() {
 
       <section className="kartu-panel" aria-labelledby="judul-list-responden">
         <h2 id="judul-list-responden" className="pengguna-judul-tabel">List Responden</h2>
-        <TabelResponden baris={barisTabel} superAdmin={superAdmin} />
+        <TabelResponden baris={barisTabel} superAdmin={superAdmin} batasTidakAktif={atur.batas_tidak_aktif_hari} />
       </section>
     </>
   );

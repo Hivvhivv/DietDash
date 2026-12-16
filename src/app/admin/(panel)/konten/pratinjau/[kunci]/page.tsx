@@ -40,7 +40,7 @@ export default async function Pratinjau({ params }: { params: Promise<{ kunci: s
         <TampilanMateri
           m={m}
           remah={[
-            { href: '/admin/konten/', label: 'Kelola Modul' },
+            { href: '/admin/konten/', label: 'Kelola Modul & Materi' },
             { href: `/admin/konten/materi/${m.kunci}/`, label: 'Edit materi' },
           ]}
           daftar={s.materi

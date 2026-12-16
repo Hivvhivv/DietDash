@@ -90,7 +90,11 @@ export default async function KelolaTes() {
           posttest saat membuka website berikutnya. Anda juga bisa membuka atau menutup posttest per responden di halaman detail
           responden.
         </p>
-        {!postSiap && <p className="kotak kotak-peringatan">{PESAN_POSTTEST_BELUM_SIAP}</p>}
+        {!postSiap && (
+          <p className="kotak kotak-peringatan">
+            {PESAN_POSTTEST_BELUM_SIAP} <Link href="/admin/tes/posttest/">Kelola soal posttest</Link>
+          </p>
+        )}
         {push === 'aktif' ? (
           <p className="kotak-info">
             🔔 Saat posttest dibuka, responden yang mengaktifkan notifikasi otomatis diberi tahu di ponselnya ({berNotifikasi} dari {totalPenelitian}{' '}

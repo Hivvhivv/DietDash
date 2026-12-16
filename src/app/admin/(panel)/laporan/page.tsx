@@ -23,39 +23,6 @@ export default async function Laporan() {
         <p>Keterlaksanaan per materi dan ekspor data penelitian. Angka memakai responden penelitian saja.</p>
       </div>
 
-      <section className="kartu-panel" aria-labelledby="judul-keterlaksanaan">
-        <h2 id="judul-keterlaksanaan">Keterlaksanaan per Materi</h2>
-        <p className="label-kecil">
-          Materi dihitung selesai saat dibuka responden. Ini ukuran keterlaksanaan intervensi (fidelity), bukan efektivitas
-          edukasi. Responden penelitian: {kartu.sampel}.
-          {terendah && ` Penyelesaian terendah saat ini: Materi ${terendah.nomor} (${terendah.persen}%).`}
-        </p>
-        <div className="tabel-gulir">
-          <table className="tabel-admin">
-            <thead>
-              <tr>
-                <th scope="col">Materi</th>
-                <th scope="col">Sudah membaca</th>
-                <th scope="col">Persentase</th>
-                <th scope="col">Rata-rata lama baca</th>
-              </tr>
-            </thead>
-            <tbody>
-              {perMateri.map((m) => (
-                <tr key={m.kunci}>
-                  <th scope="row">
-                    {m.nomor} {m.judul}
-                  </th>
-                  <td>{m.selesai}</td>
-                  <td>{m.persen}%</td>
-                  <td>{m.rata_menit_baca === null ? '—' : `${m.rata_menit_baca.toLocaleString('id-ID')} menit`}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
       <section className="kartu-panel" id="ekspor" aria-labelledby="judul-ekspor">
         <h2 id="judul-ekspor">Ekspor Data</h2>
         <p className="kotak-info">
@@ -87,6 +54,39 @@ export default async function Laporan() {
               </button>
             </form>
           ))}
+        </div>
+      </section>
+
+      <section className="kartu-panel" aria-labelledby="judul-keterlaksanaan">
+        <h2 id="judul-keterlaksanaan">Keterlaksanaan per Materi</h2>
+        <p className="label-kecil">
+          Materi dihitung selesai saat responden menekan “Selesai membaca” di akhir materi. Ini ukuran keterlaksanaan intervensi (fidelity), bukan efektivitas
+          edukasi. Responden penelitian: {kartu.sampel}.
+          {terendah && ` Penyelesaian terendah saat ini: Materi ${terendah.nomor} (${terendah.persen}%).`}
+        </p>
+        <div className="tabel-gulir">
+          <table className="tabel-admin">
+            <thead>
+              <tr>
+                <th scope="col">Materi</th>
+                <th scope="col">Selesai membaca</th>
+                <th scope="col">Persentase</th>
+                <th scope="col">Rata-rata lama baca</th>
+              </tr>
+            </thead>
+            <tbody>
+              {perMateri.map((m) => (
+                <tr key={m.kunci}>
+                  <th scope="row">
+                    {m.nomor} {m.judul}
+                  </th>
+                  <td>{m.selesai}</td>
+                  <td>{m.persen}%</td>
+                  <td>{m.rata_menit_baca === null ? '—' : `${m.rata_menit_baca.toLocaleString('id-ID')} menit`}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
     </>

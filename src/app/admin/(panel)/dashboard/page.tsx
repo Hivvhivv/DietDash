@@ -8,6 +8,7 @@ import { srcGambarModul } from '@/data/gambar';
 import { wajibAdmin } from '@/lib/admin-auth';
 import { barisMonitorResponden, jumlahKonten, penggunaanMingguan } from '@/lib/dashboard-admin';
 import { ringkasanDashboard } from '@/lib/monitor';
+import { ambilPengaturan } from '@/lib/pengaturan';
 
 export const metadata: Metadata = { title: 'Dashboard' };
 export const dynamic = 'force-dynamic';
@@ -20,11 +21,16 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const admin = await wajibAdmin();
   const { minggu: mentah } = await searchParams;
   const minggu = RENTANG_MINGGU.find((r) => String(r) === mentah) ?? 8;
-  const [konten, mingguan, { kartu, struktur, baris }] = await Promise.all([jumlahKonten(), penggunaanMingguan(minggu), ringkasanDashboard()]);
+  const [konten, mingguan, { kartu, struktur, baris }, atur] = await Promise.all([
+    jumlahKonten(),
+    penggunaanMingguan(minggu),
+    ringkasanDashboard(),
+    ambilPengaturan(),
+  ]);
 
   const stat = [
     { angka: konten.modul, label: 'Modul', ket: 'Total modul tersedia', ikon: 'buku' as const, warna: 'biru', href: '/admin/konten/' },
-    { angka: konten.materi, label: 'Materi', ket: 'Total halaman materi', ikon: 'dokumen' as const, warna: 'toska', href: '/admin/konten/materi/' },
+    { angka: konten.materi, label: 'Materi', ket: 'Total halaman materi', ikon: 'dokumen' as const, warna: 'toska', href: '/admin/konten/' },
     { angka: `${kartu.rata_persen}%`, label: 'Rata-rata Progres', ket: 'Materi dibaca responden penelitian', ikon: 'grafik' as const, warna: 'oranye', href: '/admin/laporan/' },
     { angka: kartu.total, label: 'Pengguna', ket: 'Total peserta terdaftar', ikon: 'pengguna' as const, warna: 'hijau', href: '/admin/responden/?sampel=semua' },
   ];
@@ -55,7 +61,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       {konten.contoh && (
         <p className="kotak kotak-peringatan">
           🧪 Website sedang memakai <strong>konten contoh</strong>. Hapus atau ganti dengan konten yang sudah divalidasi sebelum responden
-          penelitian mulai (<Link href="/admin/konten/">Kelola Modul</Link>
+          penelitian mulai (<Link href="/admin/konten/">Kelola Modul &amp; Materi</Link>
           {admin.peran === 'super_admin' ? (
             <>
               {' '}atau <Link href="/admin/versi/">Versi Konten</Link>
@@ -108,7 +114,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             </Link>
           </div>
         </div>
-        <TabelMonitor baris={barisMonitor} />
+        <TabelMonitor baris={barisMonitor} batasTidakAktif={atur.batas_tidak_aktif_hari} />
       </section>
 
       {/* 2. Status modul pembelajaran */}
@@ -131,12 +137,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               </Link>
             )}
             <Link className="tombol tombol-kecil" href="/admin/konten/">
-              <Ikon nama="buku" ukuran={18} /> Kelola Modul
+              <Ikon nama="buku" ukuran={18} /> Kelola Modul &amp; Materi
             </Link>
           </div>
         </div>
         {perModul.length === 0 ? (
-          <p className="kotak">Belum ada konten terbit. Buat dan terbitkan modul di Kelola Modul.</p>
+          <p className="kotak">Belum ada konten terbit. Buat dan terbitkan modul di Kelola Modul &amp; Materi.</p>
         ) : (
           <ul className="kisi-status-modul">
             {perModul.map(({ md, tuntas, persenTuntas, menit }) => (
@@ -220,8 +226,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               </ol>
             )}
             <p className="grafik-dua-legenda label-kecil">
-              <span className="grafik-dua-titik grafik-dua-mulai" aria-hidden="true" /> Sudah membuka ≥1 materi
-              <span className="grafik-dua-titik grafik-dua-tuntas" aria-hidden="true" /> Semua materi modul dibuka
+              <span>
+                <span className="grafik-dua-titik grafik-dua-mulai" aria-hidden="true" /> Mulai: ≥1 materi selesai
+              </span>
+              <span>
+                <span className="grafik-dua-titik grafik-dua-tuntas" aria-hidden="true" /> Tuntas: semua materi modul selesai
+              </span>
             </p>
           </section>
 

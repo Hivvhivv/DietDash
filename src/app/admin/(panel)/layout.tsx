@@ -12,6 +12,20 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
   const superAdmin = admin.peran === 'super_admin';
   const perhatian = await jumlahPerluPerhatian();
   const inisial = admin.nama.trim().charAt(0).toUpperCase() || 'A';
+  const lonceng = (
+    <Link
+      className="panel-lonceng"
+      href="/admin/dashboard/#perhatian"
+      aria-label={perhatian ? `${perhatian} responden perlu perhatian` : 'Tidak ada responden yang perlu perhatian'}
+    >
+      <Ikon nama="lonceng" />
+      {perhatian > 0 && (
+        <span className="panel-lonceng-angka" aria-hidden="true">
+          {perhatian > 99 ? '99+' : perhatian}
+        </span>
+      )}
+    </Link>
+  );
 
   return (
     <div className="panel-admin">
@@ -26,6 +40,13 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
             <span className="panel-merek-peran">Administrator</span>
           </span>
         </Link>
+        {/* HP/tablet: lonceng & avatar satu bilah dengan merek dan tombol Menu (bilah atas disembunyikan). */}
+        <div className="panel-sisi-alat">
+          {lonceng}
+          <span className="panel-avatar" aria-hidden="true">
+            {inisial}
+          </span>
+        </div>
         <MenuAdmin superAdmin={superAdmin}>
           <form action={aksiKeluarAdmin}>
             <button type="submit" className="panel-keluar">
@@ -38,18 +59,7 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
 
       <div className="panel-kanan">
         <header className="panel-atas">
-          <Link
-            className="panel-lonceng"
-            href="/admin/dashboard/#perhatian"
-            aria-label={perhatian ? `${perhatian} responden perlu perhatian` : 'Tidak ada responden yang perlu perhatian'}
-          >
-            <Ikon nama="lonceng" />
-            {perhatian > 0 && (
-              <span className="panel-lonceng-angka" aria-hidden="true">
-                {perhatian > 99 ? '99+' : perhatian}
-              </span>
-            )}
-          </Link>
+          {lonceng}
           <div className="panel-akun">
             <span className="panel-avatar" aria-hidden="true">
               {inisial}

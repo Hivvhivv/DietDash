@@ -5,12 +5,13 @@ interface Titik {
   nilai: number;
 }
 
-const L = 640;
-const T = 240;
-const KIRI = 36;
-const KANAN = 16;
+// Kanvas lebih sempit & tinggi agar teks sumbu tetap terbaca saat diperkecil di kartu.
+const L = 520;
+const T = 300;
+const KIRI = 44;
+const KANAN = 20;
 const ATAS = 16;
-const BAWAH = 30;
+const BAWAH = 38;
 
 function skalaAtas(maks: number): number {
   if (maks <= 4) return 4;
@@ -28,7 +29,7 @@ export default function GrafikGaris({ data, satuan, judulTabel }: { data: Titik[
   const area = `${garis} L${x(data.length - 1).toFixed(1)} ${y(0)} L${x(0).toFixed(1)} ${y(0)} Z`;
   const garisBantu = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(atas * f));
   // Label sumbu-x dijarangkan agar tidak bertumpuk pada rentang 30 hari.
-  const setiap = Math.max(1, Math.ceil(data.length / 8));
+  const setiap = Math.max(1, Math.ceil(data.length / 6));
 
   return (
     <figure className="grafik-garis">
@@ -51,7 +52,7 @@ export default function GrafikGaris({ data, satuan, judulTabel }: { data: Titik[
             </circle>
             <circle cx={x(i)} cy={y(d.nilai)} r="5" className="grafik-garis-bulat" />
             {(i % setiap === 0 || i === data.length - 1) && (
-              <text x={x(i)} y={T - 8} textAnchor="middle" className="grafik-garis-sumbu">
+              <text x={x(i)} y={T - 10} textAnchor="middle" className="grafik-garis-sumbu">
                 {d.label}
               </text>
             )}

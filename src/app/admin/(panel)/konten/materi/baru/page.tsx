@@ -16,7 +16,7 @@ export default async function MateriBaru({ searchParams }: { searchParams: Promi
       <>
         <h1>Tambah materi</h1>
         <p>
-          Pilih modul di versi kerja dari halaman <Link href="/admin/konten/">Kelola Modul</Link>, lalu tekan “Tambah materi”.
+          Pilih modul di versi kerja dari halaman <Link href="/admin/konten/">Kelola Modul &amp; Materi</Link>, lalu tekan “Tambah materi”.
         </p>
       </>
     );

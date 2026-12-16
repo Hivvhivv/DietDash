@@ -8,7 +8,7 @@ import { daftarVersi, validasiVersi, versiKerja } from '@/lib/konten-admin';
 import { ambilPengaturan } from '@/lib/pengaturan';
 import { formatWaktu } from '@/lib/waktu';
 
-export const metadata: Metadata = { title: 'Versi konten' };
+export const metadata: Metadata = { title: 'Versi Konten' };
 export const dynamic = 'force-dynamic';
 
 export default async function Versi() {
@@ -20,7 +20,7 @@ export default async function Versi() {
 
   return (
     <>
-      <h1>Versi konten</h1>
+      <h1>Versi Konten</h1>
       <p className="kotak-info">
         Terbitkan setelah konten divalidasi ahli. Kunci versi sebelum responden pertama mulai; setelah dikunci, konten tidak dapat
         diedit. Perbaikan mendesak (mis. salah ketik) dibuat sebagai versi perbaikan dengan alasan dan tercatat di log.
@@ -52,8 +52,9 @@ export default async function Versi() {
       {semua
         .filter((v) => v.contoh)
         .map((v) => (
-          <section key={v._id.toHexString()} className="bagian-kartu kotak-contoh-hapus" aria-labelledby={`judul-contoh-${v._id.toHexString()}`}>
-            <h2 id={`judul-contoh-${v._id.toHexString()}`}>🧪 Konten contoh: {v.label}</h2>
+          <section key={v._id.toHexString()} className="zona-bahaya" aria-labelledby={`judul-contoh-${v._id.toHexString()}`}>
+            <p className="zona-bahaya-label">⚠ Zona berbahaya</p>
+            <h2 id={`judul-contoh-${v._id.toHexString()}`}>Hapus Konten Contoh: {v.label}</h2>
             <p>
               Konten ini dimasukkan otomatis agar website bisa dicoba{atur.versi_aktif_id?.equals(v._id) ? ' dan sedang dilihat responden' : ''}.
               Sebelum responden penelitian mulai, hapus konten contoh lalu terbitkan konten yang sudah divalidasi ahli. Konten contoh

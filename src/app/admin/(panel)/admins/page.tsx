@@ -5,7 +5,7 @@ import { wajibAdmin } from '@/lib/admin-auth';
 import { koleksi } from '@/lib/db';
 import { formatWaktu } from '@/lib/waktu';
 
-export const metadata: Metadata = { title: 'Kelola admin' };
+export const metadata: Metadata = { title: 'Akun Admin' };
 export const dynamic = 'force-dynamic';
 
 export default async function KelolaAdmin() {
@@ -18,7 +18,7 @@ export default async function KelolaAdmin() {
 
   return (
     <>
-      <h1>Kelola admin</h1>
+      <h1>Akun Admin</h1>
       <section className="bagian-kartu" aria-labelledby="judul-undang">
         <h2 id="judul-undang">Undang admin baru</h2>
         <p className="label-kecil">

@@ -169,7 +169,7 @@ export async function posttestSiap(): Promise<boolean> {
   const i = await ambilInstrumen('posttest');
   return i.aktif && i.soal.length > 0;
 }
-export const PESAN_POSTTEST_BELUM_SIAP = 'Posttest belum bisa dibuka: susun soal dan aktifkan posttest dulu di menu Pretest & Posttest.';
+export const PESAN_POSTTEST_BELUM_SIAP = 'Posttest belum bisa dibuka: susun soal dan aktifkan posttest dulu.';
 
 export async function bukaPosttest(admin: AdminAktif, sasaran: { idPeserta: string } | 'semua', buka = true): Promise<{ jumlah: number; dibuka: ObjectId[] }> {
   const { peserta, jawabanTes } = await koleksi();

@@ -16,13 +16,7 @@ const KONTEN = '/admin/konten/';
 
 const MENU: ItemMenu[] = [
   { href: '/admin/dashboard/', label: 'Dashboard', ikon: 'dasbor', cocok: (p) => p.startsWith('/admin/dashboard/') },
-  { href: KONTEN, label: 'Kelola Modul', ikon: 'buku', cocok: (p) => p === KONTEN || p.startsWith('/admin/konten/modul/') },
-  {
-    href: '/admin/konten/materi/',
-    label: 'Kelola Materi',
-    ikon: 'dokumen',
-    cocok: (p) => p.startsWith('/admin/konten/materi/') || p.startsWith('/admin/konten/pratinjau/'),
-  },
+  { href: KONTEN, label: 'Kelola Modul & Materi', ikon: 'buku', cocok: (p) => p.startsWith(KONTEN) },
   { href: '/admin/tips/', label: 'Kelola Tips', ikon: 'lampu', cocok: (p) => p.startsWith('/admin/tips/') },
   { href: '/admin/tes/', label: 'Pretest & Posttest', ikon: 'kuis', cocok: (p) => p.startsWith('/admin/tes/') },
   { href: '/admin/responden/', label: 'Manajemen Pengguna', ikon: 'pengguna', cocok: (p) => p.startsWith('/admin/responden/') },

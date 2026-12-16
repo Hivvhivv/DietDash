@@ -512,7 +512,9 @@ export default async function DetailResponden({ params, searchParams }: { params
               )}
             </div>
             {!post && r.aktif && !r.mundur_pada && !p.posttest_dibuka_pada && !postSiap && (
-              <p className="label-kecil">{PESAN_POSTTEST_BELUM_SIAP}</p>
+              <p className="label-kecil">
+                {PESAN_POSTTEST_BELUM_SIAP} <Link href="/admin/tes/posttest/">Kelola soal posttest</Link>
+              </p>
             )}
             {!post && r.aktif && !r.mundur_pada && (p.posttest_dibuka_pada || postSiap) && (
               <FormAksi

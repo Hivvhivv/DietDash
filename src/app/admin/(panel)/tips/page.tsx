@@ -16,14 +16,15 @@ const PESAN: Record<string, string> = {
   'tidak-ada-contoh': 'Tidak ada tips contoh yang perlu dihapus.',
 };
 
-function TombolGeser({ id }: { id: string }) {
+// ↑ nonaktif untuk tips pertama, ↓ untuk tips terakhir.
+function TombolGeser({ id, judul, pertama, terakhir }: { id: string; judul: string; pertama: boolean; terakhir: boolean }) {
   return (
     <span className="grup-geser">
       {(['naik', 'turun'] as const).map((arah) => (
         <form key={arah} action={aksiGeserTips}>
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="arah" value={arah} />
-          <button type="submit" className="tombol tombol-sekunder tombol-ikon" aria-label={`Geser ${arah}`}>
+          <button type="submit" className="tombol-geser" aria-label={`Geser ${judul} ${arah}`} disabled={arah === 'naik' ? pertama : terakhir}>
             {arah === 'naik' ? '↑' : '↓'}
           </button>
         </form>
@@ -68,10 +69,10 @@ export default async function KelolaTips({ searchParams }: { searchParams: Promi
         </div>
         {daftar.length === 0 && <p>Belum ada tips. Tambahkan tips pertama.</p>}
         <ol className="daftar-konten">
-          {daftar.map((t) => {
+          {daftar.map((t, i) => {
             const id = t._id.toHexString();
             return (
-              <li key={id} className="kartu">
+              <li key={id} className="kartu kartu-tips-ringkas">
                 <div className="baris-tips">
                   <div>
                     <h3>{t.judul}</h3>
@@ -84,18 +85,24 @@ export default async function KelolaTips({ searchParams }: { searchParams: Promi
                     </p>
                   </div>
                   <div className="aksi-tips">
-                    <TombolGeser id={id} />
+                    <TombolGeser id={id} judul={t.judul} pertama={i === 0} terakhir={i === daftar.length - 1} />
                     <Link className="tombol tombol-sekunder tombol-kecil" href={`/admin/tips/${id}/`}>
                       Edit
                     </Link>
-                    <form action={aksiTerbitTips}>
-                      <input type="hidden" name="id" value={id} />
-                      <input type="hidden" name="terbit" value={t.terbit ? '' : 'ya'} />
-                      <button type="submit" className="tombol tombol-sekunder tombol-kecil">
-                        {t.terbit ? 'Sembunyikan' : 'Tampilkan'}
-                      </button>
-                    </form>
-                    <FormAksi aksi={aksiHapusTips} label="Hapus" data={{ id }} bahaya konfirmasi={`Hapus tips “${t.judul}”?`} />
+                    {/* Aksi lain lewat <details>: tetap berfungsi tanpa JavaScript. */}
+                    <details className="menu-lain">
+                      <summary className="tombol tombol-sekunder tombol-kecil tombol-lain" aria-label={`Aksi lain untuk tips ${t.judul}`}>
+                        <span aria-hidden="true">⋯</span>
+                      </summary>
+                      <div className="menu-lain-isi menu-aksi">
+                        <form action={aksiTerbitTips}>
+                          <input type="hidden" name="id" value={id} />
+                          <input type="hidden" name="terbit" value={t.terbit ? '' : 'ya'} />
+                          <button type="submit">{t.terbit ? 'Sembunyikan dari responden' : 'Tampilkan ke responden'}</button>
+                        </form>
+                        <FormAksi aksi={aksiHapusTips} label="Hapus tips" data={{ id }} bahaya konfirmasi={`Hapus tips “${t.judul}”?`} />
+                      </div>
+                    </details>
                   </div>
                 </div>
               </li>

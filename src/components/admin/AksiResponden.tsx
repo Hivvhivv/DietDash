@@ -32,6 +32,15 @@ export function Dialog({ judul, buka, tutup, children }: { judul: string; buka: 
   );
 }
 
+// Tombol "⋯" (aksi lain). Dipakai juga di Kelola Tips.
+export function TombolLain({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button type="button" className="tombol tombol-sekunder tombol-kecil tombol-lain" aria-label={label} aria-haspopup="dialog" onClick={onClick}>
+      <span aria-hidden="true">⋯</span>
+    </button>
+  );
+}
+
 function useAksi(aksi: (s: StatusAksiAdmin | undefined, fd: FormData) => Promise<StatusAksiAdmin>, segarkan: boolean) {
   const router = useRouter();
   const [status, jalankan, menunggu] = useActionState<StatusAksiAdmin | undefined, FormData>(aksi, undefined);
@@ -179,35 +188,50 @@ function FormHapus({ b, tutup }: { b: BarisResponden; tutup: () => void }) {
 
 const JUDUL: Record<Jenis, string> = { edit: 'Edit responden', reset: 'Reset kode akses', status: 'Status akun', hapus: 'Hapus akun' };
 
-// Tombol aksi per baris List Responden. Cetak Kartu & Hapus hanya untuk super admin.
+// Aksi per baris List Responden: tombol Detail + "⋯" (dialog berisi aksi lain). Cetak Kartu & Hapus hanya untuk super admin.
 export default function AksiResponden({ b, superAdmin }: { b: BarisResponden; superAdmin: boolean }) {
-  const [buka, setBuka] = useState<Jenis | null>(null);
+  const [buka, setBuka] = useState<Jenis | 'menu' | null>(null);
   const tutup = () => setBuka(null);
   return (
     <div className="aksi-responden">
       <Link className="tombol tombol-sekunder tombol-kecil" href={`/admin/responden/${b.id_peserta}/`}>
         Detail
       </Link>
-      <button type="button" className="tombol tombol-sekunder tombol-kecil" onClick={() => setBuka('edit')}>
-        Edit
-      </button>
-      <button type="button" className="tombol tombol-sekunder tombol-kecil" onClick={() => setBuka('reset')}>
-        Reset Kode
-      </button>
-      <button type="button" className="tombol tombol-sekunder tombol-kecil" onClick={() => setBuka('status')}>
-        {b.aktif ? 'Nonaktifkan' : 'Aktifkan'}
-      </button>
-      {superAdmin && (
-        <a className="tombol tombol-sekunder tombol-kecil" href={`/admin/cetak/?mode=kartu&id=${b.id_peserta}`} target="_blank" rel="noopener">
-          Cetak Kartu
-        </a>
-      )}
-      {superAdmin && (
-        <button type="button" className="tombol tombol-bahaya tombol-kecil" onClick={() => setBuka('hapus')}>
-          Hapus
-        </button>
-      )}
-      <Dialog judul={`${buka ? JUDUL[buka] : ''} · ${b.id_peserta}`} buka={buka !== null} tutup={tutup}>
+      <TombolLain label={`Aksi lain untuk ${b.id_peserta}`} onClick={() => setBuka('menu')} />
+      <Dialog judul={`${buka === 'menu' ? 'Aksi' : buka ? JUDUL[buka] : ''} · ${b.id_peserta}`} buka={buka !== null} tutup={tutup}>
+        {buka === 'menu' && (
+          <ul className="menu-aksi">
+            <li>
+              <button type="button" onClick={() => setBuka('edit')}>
+                Edit data
+              </button>
+            </li>
+            <li>
+              <button type="button" onClick={() => setBuka('reset')}>
+                Reset kode akses
+              </button>
+            </li>
+            <li>
+              <button type="button" onClick={() => setBuka('status')}>
+                {b.aktif ? 'Nonaktifkan akun' : 'Aktifkan akun'}
+              </button>
+            </li>
+            {superAdmin && (
+              <li>
+                <a href={`/admin/cetak/?mode=kartu&id=${b.id_peserta}`} target="_blank" rel="noopener" onClick={tutup}>
+                  Cetak kartu
+                </a>
+              </li>
+            )}
+            {superAdmin && (
+              <li>
+                <button type="button" className="menu-aksi-bahaya" onClick={() => setBuka('hapus')}>
+                  Hapus akun
+                </button>
+              </li>
+            )}
+          </ul>
+        )}
         {buka === 'edit' && <FormEdit b={b} tutup={tutup} />}
         {buka === 'reset' && <FormReset b={b} />}
         {buka === 'status' && <FormStatus b={b} tutup={tutup} />}

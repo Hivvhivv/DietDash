@@ -29,7 +29,7 @@ export default async function Pengaturan() {
   const a = await ambilPengaturan();
   return (
     <>
-      <h1>Pengaturan penelitian</h1>
+      <h1>Pengaturan</h1>
       <p className="label-kecil">
         Terakhir diubah {formatWaktu(a.diubah_pada)} oleh {a.diubah_oleh}. Setiap perubahan tercatat di log.
       </p>
@@ -42,19 +42,31 @@ export default async function Pengaturan() {
         </fieldset>
         <fieldset>
           <legend>Pemantauan</legend>
-          <div className="bidang-baris">
+          {/* Tiga kolom sejajar: label, petunjuk, lalu kotak angka dengan satuan di sampingnya. */}
+          <div className="bidang-angka-baris">
             <div className="bidang">
-              <label htmlFor="batas_tidak_aktif_hari">Dianggap tidak aktif setelah (hari)</label>
-              <input id="batas_tidak_aktif_hari" name="batas_tidak_aktif_hari" type="number" min={1} max={90} defaultValue={a.batas_tidak_aktif_hari} />
+              <label htmlFor="batas_tidak_aktif_hari">Dianggap tidak aktif setelah</label>
+              <p className="petunjuk" id="petunjuk-tidak-aktif">Responden yang belum membuka website selama ini diberi tanda “Belum buka”.</p>
+              <span className="input-satuan">
+                <input id="batas_tidak_aktif_hari" name="batas_tidak_aktif_hari" type="number" min={1} max={90} defaultValue={a.batas_tidak_aktif_hari} aria-describedby="petunjuk-tidak-aktif" />
+                <span>hari</span>
+              </span>
             </div>
             <div className="bidang">
-              <label htmlFor="batas_intervensi_hari">Lama intervensi (hari)</label>
-              <input id="batas_intervensi_hari" name="batas_intervensi_hari" type="number" min={1} max={180} defaultValue={a.batas_intervensi_hari} />
+              <label htmlFor="batas_intervensi_hari">Lama program intervensi</label>
+              <p className="petunjuk" id="petunjuk-intervensi">Dipakai untuk “Hari ke-… (program … hari)” dan tanda dekat/lewat batas.</p>
+              <span className="input-satuan">
+                <input id="batas_intervensi_hari" name="batas_intervensi_hari" type="number" min={1} max={180} defaultValue={a.batas_intervensi_hari} aria-describedby="petunjuk-intervensi" />
+                <span>hari</span>
+              </span>
             </div>
             <div className="bidang">
-              <label htmlFor="target_responden">Target jumlah responden penelitian</label>
-              <p className="petunjuk">Kuota sampel untuk kartu “Total Responden”. Isi 0 bila belum ditetapkan.</p>
-              <input id="target_responden" name="target_responden" type="number" min={0} max={10000} defaultValue={a.target_responden} />
+              <label htmlFor="target_responden">Target responden penelitian</label>
+              <p className="petunjuk" id="petunjuk-target">Kuota sampel untuk kartu “Total Responden”. Isi 0 bila belum ditetapkan.</p>
+              <span className="input-satuan">
+                <input id="target_responden" name="target_responden" type="number" min={0} max={10000} defaultValue={a.target_responden} aria-describedby="petunjuk-target" />
+                <span>orang</span>
+              </span>
             </div>
           </div>
         </fieldset>

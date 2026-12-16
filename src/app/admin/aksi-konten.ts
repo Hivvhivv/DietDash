@@ -89,7 +89,7 @@ export async function aksiHapusKontenContoh(_: StatusKonten | undefined, fd: For
   segarkanPublik();
   return {
     sukses: h.wasAktif
-      ? 'Konten contoh dihapus. Responden belum melihat materi sampai konten baru diterbitkan. Mulai versi konten baru di Kelola Modul.'
+      ? 'Konten contoh dihapus. Responden belum melihat materi sampai konten baru diterbitkan. Mulai versi konten baru di Kelola Modul & Materi.'
       : 'Konten contoh dihapus.',
   };
 }

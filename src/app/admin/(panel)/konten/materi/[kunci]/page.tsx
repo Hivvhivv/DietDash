@@ -18,7 +18,7 @@ export default async function EditMateri({ params, searchParams }: { params: Pro
       <>
         <h1>Materi tidak ditemukan</h1>
         <p>
-          Materi hanya dapat diedit di versi kerja. <Link href="/admin/konten/">Kembali ke Kelola Modul</Link>
+          Materi hanya dapat diedit di versi kerja. <Link href="/admin/konten/">Kembali ke Kelola Modul &amp; Materi</Link>
         </p>
       </>
     );
