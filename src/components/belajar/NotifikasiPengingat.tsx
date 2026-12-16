@@ -57,7 +57,8 @@ export default function NotifikasiPengingat({ kunciPublik, mode }: { kunciPublik
     };
   }, [kunciPublik]);
 
-  if (!kunciPublik) return null;
+  // Di Beranda tawaran disembunyikan bila push belum diatur; di Profil kartu tetap tampil dengan keterangan.
+  if (!kunciPublik && mode === 'tawaran') return null;
 
   async function aktifkan() {
     setSibuk(true);
@@ -182,7 +183,8 @@ export default function NotifikasiPengingat({ kunciPublik, mode }: { kunciPublik
         Pemberitahuan saat posttest sudah bisa diisi atau saat waktunya melanjutkan belajar. Isinya tidak memuat nama atau data kesehatan
         Anda.
       </p>
-      {keadaan === 'memuat' && <p className="label-kecil">Memeriksa…</p>}
+      {!kunciPublik && <p className="kotak">Notifikasi pengingat belum tersedia saat ini. Anda tetap bisa belajar seperti biasa.</p>}
+      {kunciPublik && keadaan === 'memuat' && <p className="label-kecil">Memeriksa…</p>}
       {keadaan === 'aktif' && (
         <>
           <p>

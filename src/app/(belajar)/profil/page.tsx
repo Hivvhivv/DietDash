@@ -188,15 +188,16 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
               DASH Sehat adalah media edukasi, bukan pengganti konsultasi dengan tenaga kesehatan.
             </p>
           </section>
-
-          <form action={aksiKeluar}>
-            <button type="submit" className="tombol tombol-sekunder profil-keluar">
-              <Ikon nama="keluar" ukuran={20} />
-              Keluar dari Akun
-            </button>
-          </form>
         </div>
       </div>
+
+      {/* Di luar kisi dua kolom agar selebar halaman di layar lebar */}
+      <form action={aksiKeluar}>
+        <button type="submit" className="tombol tombol-sekunder profil-keluar">
+          <Ikon nama="keluar" ukuran={20} />
+          Keluar dari Akun
+        </button>
+      </form>
     </>
   );
 }
