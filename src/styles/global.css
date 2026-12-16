@@ -240,6 +240,19 @@ a:hover {
   grid-column: 1 / -1;
 }
 
+/* Kolom cari lebih lebar agar labelnya satu baris: 2×2 di tablet, sebaris empat mulai 80rem. */
+@media (min-width: 48rem) {
+  .log-saring {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 80rem) {
+  .log-saring {
+    grid-template-columns: minmax(18rem, 2fr) minmax(12rem, 1.3fr) repeat(2, minmax(10rem, 1fr));
+  }
+}
+
 /* Kartu & kotak */
 .kartu {
   background: var(--warna-permukaan);
@@ -7659,17 +7672,46 @@ a.kartu-pengguna-catatan:hover {
   background: var(--warna-utama-muda);
 }
 
+/* Saringan Manajemen Pengguna: kolom cari + tombol Reset (ringkas) di baris pertama, pilihan saringan di bawahnya
+   (2 kolom di tablet, 4 sejajar mulai 80rem). Di HP pilihan ada di balik tombol Filter. */
 .monitor-saring-lengkap {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   align-items: end;
 }
 
-.monitor-saring-lengkap .monitor-cari {
-  grid-column: span 2;
+.monitor-reset {
+  justify-self: start;
+  min-height: var(--sentuh-min);
+  white-space: nowrap;
 }
 
-.monitor-reset {
-  min-height: var(--sentuh-min);
+@media (min-width: 48rem) {
+  .monitor-saring-lengkap {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  }
+
+  .monitor-saring-lengkap .monitor-cari {
+    grid-column: 1 / 3;
+  }
+
+  .monitor-saring-lengkap .monitor-reset {
+    grid-row: 1;
+    grid-column: 3;
+  }
+}
+
+@media (min-width: 80rem) {
+  .monitor-saring-lengkap {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  }
+
+  .monitor-saring-lengkap .monitor-cari {
+    grid-column: 1 / 5;
+  }
+
+  .monitor-saring-lengkap .monitor-reset {
+    grid-column: 5;
+  }
 }
 
 .monitor-avatar-admin {
@@ -7702,11 +7744,6 @@ a.kartu-pengguna-catatan:hover {
   color: var(--warna-teks-sekunder);
 }
 
-@media (max-width: 40rem) {
-  .monitor-saring-lengkap .monitor-cari {
-    grid-column: auto;
-  }
-}
 
 /* ===== Halaman materi: daftar materi di samping + kartu isi ===== */
 .materi-tata {

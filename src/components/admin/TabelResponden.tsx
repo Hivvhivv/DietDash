@@ -153,8 +153,8 @@ export default function TabelResponden({ baris, superAdmin, batasTidakAktif }: {
             <option value="id">ID responden</option>
             <option value="terbaru">Pendaftar terbaru</option>
             <option value="aktif">Terakhir aktif</option>
-            <option value="progres_rendah">Kelengkapan terendah</option>
-            <option value="progres_tinggi">Kelengkapan tertinggi</option>
+            <option value="progres_rendah">Progres terendah</option>
+            <option value="progres_tinggi">Progres tertinggi</option>
             <option value="nama">Nama</option>
           </select>
         </div>
