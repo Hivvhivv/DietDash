@@ -48,7 +48,7 @@ export default async function Laporan() {
                   </th>
                   <td>{m.selesai}</td>
                   <td>{m.persen}%</td>
-                  <td>{m.rata_menit_baca === null ? '—' : `${m.rata_menit_baca} menit`}</td>
+                  <td>{m.rata_menit_baca === null ? '—' : `${m.rata_menit_baca.toLocaleString('id-ID')} menit`}</td>
                 </tr>
               ))}
             </tbody>

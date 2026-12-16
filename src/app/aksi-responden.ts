@@ -4,7 +4,7 @@
 import { redirect } from 'next/navigation';
 import { formatToken } from '@/lib/identitas';
 import { strukturAktif } from '@/lib/konten';
-import { tandaiDibuka } from '@/lib/progres';
+import { tandaiSelesai } from '@/lib/progres';
 import { adaLangganan, hapusLangganan, simpanLangganan, skemaLangganan, statusPush } from '@/lib/push';
 import { bacaSesi } from '@/lib/sesi';
 import { kirimJawaban } from '@/lib/tes';
@@ -107,12 +107,16 @@ export async function aksiStatusResponden(): Promise<{ masuk: boolean }> {
 
 // ---------- Belajar ----------
 
-// Membuka materi = materi selesai (tanpa kuis). `baru` memberi tahu halaman agar memuat ulang daftar & navigasi.
-export async function aksiBukaMateri(materiKunci: string): Promise<{ ok: boolean; baru: boolean }> {
-  const a = await respondenSaatIni();
+// Tombol "Selesai membaca" di akhir materi: tandai selesai lalu lanjut ke materi berikutnya (tetap berfungsi tanpa JavaScript).
+export async function aksiSelesaiMateri(fd: FormData): Promise<void> {
+  const a = await wajibResponden();
   const s = await strukturAktif();
-  if (!a || !a.r.token_disimpan_pada || !s) return { ok: false, baru: false };
-  return tandaiDibuka(a, s, String(materiKunci));
+  if (!s) redirect('/belajar/');
+  const kunci = teks(fd, 'materi');
+  if (!(await tandaiSelesai(a, s, kunci))) redirect('/belajar/?pesan=terkunci');
+  const i = s.materi.findIndex((m) => m.kunci === kunci);
+  const berikut = s.materi[i + 1];
+  redirect(berikut ? `/belajar/materi/${berikut.kunci}/` : '/belajar/selesai/');
 }
 
 // ---------- Pretest & posttest ----------

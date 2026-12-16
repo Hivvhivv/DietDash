@@ -30,7 +30,8 @@ export interface BarisResponden {
   modul_saat_ini: number | null;
   tidak_aktif: boolean;
   hari_sejak_daftar: number;
-  mendekati_batas: boolean;
+  mendekati_batas: boolean; // termasuk yang sudah lewat batas
+  lewat_batas: boolean;
   pretest_selesai: boolean;
   posttest_selesai: boolean;
   ringkasan: RingkasanBelajar | null;
@@ -100,7 +101,9 @@ export async function daftarResponden(): Promise<{ baris: BarisResponden[]; stru
       modul_saat_ini: statusBelajar === 'selesai' ? null : (berikut?.materi.modul.nomor ?? null),
       tidak_aktif: r.aktif && sekarang - r.terakhir_aktif.getTime() > atur.batas_tidak_aktif_hari * HARI,
       hari_sejak_daftar: hari,
-      mendekati_batas: r.aktif && statusBelajar !== 'selesai' && hari >= atur.batas_intervensi_hari - 2,
+      // hari = 0 pada hari pendaftaran (hari ke-1). "Dekat" = 2 hari terakhir; "lewat" = melewati batas intervensi.
+      mendekati_batas: r.aktif && statusBelajar !== 'selesai' && hari + 1 >= atur.batas_intervensi_hari - 2,
+      lewat_batas: r.aktif && statusBelajar !== 'selesai' && hari + 1 > atur.batas_intervensi_hari,
       pretest_selesai: !!p.pretest_selesai_pada,
       posttest_selesai: !!p.posttest_selesai_pada,
       ringkasan,
@@ -173,7 +176,7 @@ export async function detailResponden(idPeserta: string) {
       materi: m,
       status: ringkasan?.daftar.find((d) => d.materi.kunci === m.kunci)?.status ?? 'terkunci',
       dibuka_pada: pr?.dibuka_pada ?? null,
-      selesai_pada: pr?.selesai_pada ?? pr?.dibuka_pada ?? null,
+      selesai_pada: pr?.selesai_pada ?? null,
       detik_baca: pr?.detik_baca ?? 0,
       buka_manual: pr?.buka_manual ?? null,
       versi: pr ? (versiPetaLabel.get(pr.version_id.toHexString()) ?? '—') : '—',

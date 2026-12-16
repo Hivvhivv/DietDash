@@ -5,7 +5,7 @@ import { FormAksi } from '@/components/admin/FormAdmin';
 import { wajibAdmin } from '@/lib/admin-auth';
 import { koleksi, type JenisTes } from '@/lib/db';
 import { statusPush } from '@/lib/push';
-import { LABEL_TES, hasilTes } from '@/lib/tes';
+import { LABEL_TES, PESAN_POSTTEST_BELUM_SIAP, hasilTes } from '@/lib/tes';
 import { formatWaktu } from '@/lib/waktu';
 
 export const metadata: Metadata = { title: 'Pretest & Posttest' };
@@ -24,6 +24,7 @@ export default async function KelolaTes() {
     langgananPush.distinct('respondent_id'),
   ]);
   const push = statusPush();
+  const postSiap = hasil[1].instrumen.aktif && hasil[1].instrumen.soal.length > 0;
   const berNotifikasi = await peserta.countDocuments({ status_sampel: 'responden_penelitian', respondent_id: { $in: idBerNotifikasi } });
 
   return (
@@ -89,7 +90,7 @@ export default async function KelolaTes() {
           posttest saat membuka website berikutnya. Anda juga bisa membuka atau menutup posttest per responden di halaman detail
           responden.
         </p>
-        {!hasil[1].instrumen.aktif && <p className="kotak kotak-peringatan">Posttest belum aktif. Aktifkan posttest agar responden yang sudah dibuka dapat mengisinya.</p>}
+        {!postSiap && <p className="kotak kotak-peringatan">{PESAN_POSTTEST_BELUM_SIAP}</p>}
         {push === 'aktif' ? (
           <p className="kotak-info">
             🔔 Saat posttest dibuka, responden yang mengaktifkan notifikasi otomatis diberi tahu di ponselnya ({berNotifikasi} dari {totalPenelitian}{' '}
@@ -101,11 +102,13 @@ export default async function KelolaTes() {
             ), jadi responden tidak mendapat notifikasi saat posttest dibuka.
           </p>
         )}
-        <FormAksi
-          aksi={aksiBukaPosttestSemua}
-          label="Buka posttest untuk semua responden penelitian"
-          konfirmasi="Buka posttest untuk semua responden penelitian yang belum dibuka?"
-        />
+        {postSiap && (
+          <FormAksi
+            aksi={aksiBukaPosttestSemua}
+            label="Buka posttest untuk semua responden penelitian"
+            konfirmasi="Buka posttest untuk semua responden penelitian yang belum dibuka?"
+          />
+        )}
       </section>
     </>
   );

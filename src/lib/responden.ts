@@ -3,6 +3,7 @@
 import { hash, verify } from '@node-rs/argon2';
 import { MongoServerError, ObjectId } from 'mongodb';
 import { redirect } from 'next/navigation';
+import { cache } from 'react';
 import { alamatIp, catatPercobaan, hapusPercobaan, kunciBatas, sudahDibatasi } from './batas';
 import { ambilDb, catatAudit, koleksi, type DokPeserta, type DokResponden, type JenisRiwayatAkun } from './db';
 import { dekripsiKode, enkripsiAktif, enkripsiKode } from './kode-akses';
@@ -199,19 +200,21 @@ export async function masuk(nomorMentah: string, tokenMentah: string, ingat: boo
   return { ok: true };
 }
 
-export async function respondenSaatIni(): Promise<RespondenAktif | null> {
+// cache(): kerangka dan halaman berbagi satu pembacaan sesi per render; akun & peserta dibaca bersamaan.
+export const respondenSaatIni = cache(async (): Promise<RespondenAktif | null> => {
   const sesi = await bacaSesi('responden');
   if (!sesi) return null;
   const { responden, peserta } = await koleksi();
-  const r = await responden.findOne({ _id: sesi.pemilik_id, aktif: true });
-  if (!r) return null;
-  const p = await peserta.findOne({ respondent_id: r._id });
-  if (!p) return null;
+  const [r, p] = await Promise.all([
+    responden.findOne({ _id: sesi.pemilik_id, aktif: true }),
+    peserta.findOne({ respondent_id: sesi.pemilik_id }),
+  ]);
+  if (!r || !p) return null;
   if (Date.now() - r.terakhir_aktif.getTime() > 5 * 60_000) {
     await responden.updateOne({ _id: r._id }, { $set: { terakhir_aktif: new Date() } });
   }
   return { r, p };
-}
+});
 
 // Dipakai di setiap halaman belajar. Responden yang belum mengonfirmasi token diarahkan menyimpannya dulu;
 // lalu pretest (dan posttest yang sudah dibuka admin) wajib diisi sebelum website dapat dipakai.

@@ -169,7 +169,7 @@ export interface DokProgresMateri {
   materi_kunci: string;
   version_id: ObjectId; // versi saat pertama dibuka
   dibuka_pada: Date | null;
-  selesai_pada: Date | null; // materi selesai = saat pertama dibuka
+  selesai_pada: Date | null; // saat responden menekan "Selesai membaca"
   versi_selesai_id: ObjectId | null;
   detik_baca: number;
   buka_manual: { oleh: string; alasan: string; waktu: Date } | null;

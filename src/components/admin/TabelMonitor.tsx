@@ -25,6 +25,8 @@ export interface BarisMonitor {
   waktu_daftar: number; // ms, untuk urutan
   tidak_aktif: boolean;
   mendekati_batas: boolean;
+  lewat_batas: boolean;
+  aktif_hari_ini: boolean; // terakhir aktif < 24 jam
   menit_baca: number;
   pretest: boolean;
 }
@@ -100,6 +102,9 @@ export default function TabelMonitor({ baris, lengkap = false, lihatKode = false
       if ((status === 'belum' || status === 'sedang' || status === 'selesai') && b.status_belajar !== status) return false;
       if (!q) return true;
       if (hashCari) return b.hp_hash === hashCari;
+      // Sebagian nomor: hanya 4 digit awal/akhir yang terlihat di nomor tersamar.
+      const d = q.replace(/[\s\-().]/g, '').replace(/^\+?62/, '0');
+      if (!admin && /^\d{3,}$/.test(d) && (b.kontak.startsWith(d) || b.kontak.endsWith(d))) return true;
       return b.nama.toLowerCase().includes(q) || b.id_peserta.toLowerCase().includes(q) || (admin && b.kontak.toLowerCase().includes(q));
     });
     return hasil.sort(URUT[urut]);
@@ -246,9 +251,12 @@ export default function TabelMonitor({ baris, lengkap = false, lihatKode = false
                   <td>
                     {b.terakhir_aktif}
                     {perhatian ? (
-                      <span className="lencana lencana-peringatan">⚠ {b.tidak_aktif ? 'Tidak aktif' : 'Dekat batas waktu'}</span>
+                      <span className="lencana lencana-peringatan">⚠ {b.tidak_aktif ? 'Tidak aktif' : b.lewat_batas ? 'Lewat batas waktu' : 'Dekat batas waktu'}</span>
                     ) : (
-                      !admin && b.status_akun === 'aktif' && <span className="lencana lencana-materi-tersedia">● Aktif</span>
+                      // Titik hijau hanya untuk yang aktif dalam 24 jam terakhir, bukan sekadar akun aktif.
+                      !admin && b.status_akun === 'aktif' && b.aktif_hari_ini && (
+                        <span className="lencana lencana-materi-tersedia">● Aktif hari ini</span>
+                      )
                     )}
                   </td>
                   {!lengkap && <td>{b.menit_baca} mnt</td>}

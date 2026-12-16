@@ -1,6 +1,6 @@
-// Progres berurutan responden (PRD v2.0 Bagian 6, disesuaikan keputusan peneliti 2026-10-22: tanpa kuis).
-// Materi dianggap selesai saat dibuka; materi berikutnya terbuka hanya setelah materi sebelumnya dibuka —
-// diperiksa di server. Progres memakai kunci materi yang stabil lintas versi dan mencatat versi konten yang dipakai.
+// Progres berurutan responden (PRD v2.0 Bagian 6, disesuaikan keputusan peneliti 2026-10-22: tanpa kuis; 2026-12-16:
+// selesai lewat tombol "Selesai membaca"). Membuka materi hanya mencatat dibuka_pada; materi selesai saat responden menekan
+// "Selesai membaca", dan materi berikutnya baru terbuka setelah itu — diperiksa di server. Progres memakai kunci materi yang stabil lintas versi dan mencatat versi konten yang dipakai.
 import { ObjectId } from 'mongodb';
 import { catatAudit, koleksi, type DokProgresMateri } from './db';
 import type { MateriTerurut, StrukturVersi } from './konten';
@@ -30,8 +30,8 @@ export async function hitungStatus(respondentId: ObjectId, struktur: StrukturVer
   return susunStatus(struktur, daftarProgres, atur.gerbang_pretest, pretestSelesai);
 }
 
-// Materi selesai bila sudah dibuka (data lama tanpa selesai_pada tetap dihitung dari dibuka_pada).
-export const sudahSelesai = (p: DokProgresMateri | null | undefined) => !!(p?.selesai_pada || p?.dibuka_pada);
+// Materi selesai hanya bila responden sudah menekan "Selesai membaca" (selesai_pada terisi).
+export const sudahSelesai = (p: DokProgresMateri | null | undefined) => !!p?.selesai_pada;
 
 // Fungsi murni: dipakai untuk satu responden maupun dashboard (banyak responden sekaligus).
 export function susunStatus(
@@ -62,7 +62,7 @@ export function susunStatus(
   let lanjut: RingkasanBelajar['lanjut'] = null;
   if (berikut) {
     const m = berikut.materi;
-    lanjut = { url: `/belajar/materi/${m.kunci}/`, label: `Mulai Materi ${m.nomor}`, materi: m };
+    lanjut = { url: `/belajar/materi/${m.kunci}/`, label: `${berikut.progres?.dibuka_pada ? 'Lanjutkan' : 'Mulai'} Materi ${m.nomor}`, materi: m };
   } else if (selesai < daftar.length) {
     // Masih ada materi terkunci (mis. menunggu pretest): arahkan ke dashboard.
     const m = daftar[selesai].materi;
@@ -81,37 +81,39 @@ export async function statusResponden(a: RespondenAktif, struktur: StrukturVersi
   return hitungStatus(a.r._id, struktur, !!a.p.pretest_selesai_pada);
 }
 
-// Membuka materi = materi selesai. `baru` true bila materi baru saja selesai (materi berikutnya ikut terbuka).
-export async function tandaiDibuka(a: RespondenAktif, struktur: StrukturVersi, materiKunci: string): Promise<{ ok: boolean; baru: boolean }> {
+// Membuka materi hanya mencatat waktu pertama dibuka (status tetap "tersedia"; materi berikutnya belum terbuka).
+export async function tandaiDibuka(a: RespondenAktif, struktur: StrukturVersi, s: StatusPerMateri): Promise<void> {
+  if (s.status !== 'tersedia' || s.progres?.dibuka_pada) return;
+  const { progres } = await koleksi();
+  await progres
+    .updateOne(
+      { respondent_id: a.r._id, materi_kunci: s.materi.kunci, dibuka_pada: null },
+      {
+        $set: { dibuka_pada: new Date() },
+        $setOnInsert: { _id: new ObjectId(), version_id: struktur.versi._id, selesai_pada: null, versi_selesai_id: null, detik_baca: 0, buka_manual: null },
+      },
+      { upsert: true },
+    )
+    .catch(() => {}); // sudah dibuat oleh permintaan lain yang bersamaan
+}
+
+// Tombol "Selesai membaca": materi selesai dan materi berikutnya terbuka. Materi terkunci ditolak.
+export async function tandaiSelesai(a: RespondenAktif, struktur: StrukturVersi, materiKunci: string): Promise<boolean> {
   const r = await statusResponden(a, struktur);
   const s = r.daftar.find((d) => d.materi.kunci === materiKunci);
-  if (!s || s.status === 'terkunci') return { ok: false, baru: false };
+  if (!s || s.status === 'terkunci') return false;
+  if (s.status === 'selesai') return true;
   const { progres } = await koleksi();
   const sekarang = new Date();
-  if (s.progres) {
-    const u = await progres.updateOne(
-      { _id: s.progres._id, selesai_pada: null },
-      { $set: { dibuka_pada: s.progres.dibuka_pada ?? sekarang, selesai_pada: sekarang, versi_selesai_id: struktur.versi._id } },
-    );
-    return { ok: true, baru: u.modifiedCount > 0 };
-  }
-  try {
-    await progres.insertOne({
-      _id: new ObjectId(),
-      respondent_id: a.r._id,
-      materi_kunci: materiKunci,
-      version_id: struktur.versi._id,
-      dibuka_pada: sekarang,
-      selesai_pada: sekarang,
-      versi_selesai_id: struktur.versi._id,
-      detik_baca: 0,
-      buka_manual: null,
-    });
-    return { ok: true, baru: true };
-  } catch {
-    // Sudah dibuat oleh permintaan lain yang bersamaan.
-    return { ok: true, baru: false };
-  }
+  await progres.updateOne(
+    { respondent_id: a.r._id, materi_kunci: materiKunci },
+    {
+      $set: { dibuka_pada: s.progres?.dibuka_pada ?? sekarang, selesai_pada: sekarang, versi_selesai_id: struktur.versi._id },
+      $setOnInsert: { _id: new ObjectId(), version_id: struktur.versi._id, detik_baca: 0, buka_manual: null },
+    },
+    { upsert: true },
+  );
+  return true;
 }
 
 // Lama membaca: hanya dikirim saat halaman aktif dan ada interaksi dalam 5 menit terakhir (dibatasi per kiriman).

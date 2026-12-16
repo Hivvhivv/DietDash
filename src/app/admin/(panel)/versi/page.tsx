@@ -72,7 +72,12 @@ export default async function Versi() {
             >
               <div className="bidang">
                 <label htmlFor={`alasan-contoh-${v._id.toHexString()}`}>Alasan</label>
-                <input id={`alasan-contoh-${v._id.toHexString()}`} name="alasan" required minLength={5} defaultValue="Persiapan penelitian: konten contoh diganti konten tervalidasi" />
+                <p className="petunjuk">Minimal 5 karakter, tercatat di Log Aktivitas. Contoh: Persiapan penelitian, konten contoh diganti konten tervalidasi.</p>
+                <input id={`alasan-contoh-${v._id.toHexString()}`} name="alasan" required minLength={5} />
+              </div>
+              <div className="bidang">
+                <label htmlFor={`konfirmasi-contoh-${v._id.toHexString()}`}>Ketik HAPUS untuk mengonfirmasi</label>
+                <input id={`konfirmasi-contoh-${v._id.toHexString()}`} name="konfirmasi" autoComplete="off" required />
               </div>
             </FormAksi>
           </section>

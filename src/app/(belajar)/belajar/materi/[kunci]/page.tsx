@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { aksiSelesaiMateri } from '@/app/aksi-responden';
 import Ikon from '@/components/Ikon';
 import PencatatBaca from '@/components/belajar/PencatatBaca';
 import TampilanMateri from '@/components/belajar/TampilanMateri';
@@ -22,16 +23,17 @@ export default async function HalamanMateri({
   const { pesan } = await searchParams;
   const struktur = await strukturAktif();
   if (!struktur) redirect('/belajar/');
-  let r = await statusResponden(a, struktur);
+  const r = await statusResponden(a, struktur);
   const awal = r.daftar.find((d) => d.materi.kunci === kunci);
   if (!awal) notFound();
   // Penguncian diperiksa di server: alamat materi terkunci dialihkan ke materi berikutnya yang terbuka.
   if (awal.status === 'terkunci') redirect(r.lanjut ? `${r.lanjut.url}?pesan=terkunci` : '/belajar/?pesan=terkunci');
-  // Membuka materi = materi selesai, sehingga materi berikutnya langsung terbuka (juga tanpa JavaScript).
+  // Membuka hanya mencatat dibuka_pada; selesai lewat tombol "Selesai membaca" (aksiSelesaiMateri).
   // Aman dari prefetch: rute dinamis tanpa loading.tsx tidak merender halaman ini saat tautan di-prefetch.
-  if (awal.status === 'tersedia' && (await tandaiDibuka(a, struktur, kunci)).baru) r = await statusResponden(a, struktur);
+  await tandaiDibuka(a, struktur, awal);
 
   const m = awal.materi;
+  const selesai = awal.status === 'selesai';
   const sebelum = r.daftar[m.indeks - 1];
   const berikut = r.daftar[m.indeks + 1];
   const satuModul = r.daftar.filter((d) => d.materi.modul.kunci === m.modul.kunci);
@@ -70,10 +72,20 @@ export default async function HalamanMateri({
                 <span aria-hidden="true">‹</span> Ke Modul {m.modul.nomor}
               </Link>
             )}
-            <Link className="tombol" href={berikut ? `/belajar/materi/${berikut.materi.kunci}/` : '/belajar/selesai/'}>
-              {berikut ? `Lanjut ke Materi ${berikut.materi.nomor}` : 'Selesai'}
-              <Ikon nama="panah-kanan" ukuran={18} />
-            </Link>
+            {selesai ? (
+              <Link className="tombol" href={berikut ? `/belajar/materi/${berikut.materi.kunci}/` : '/belajar/selesai/'}>
+                {berikut ? `Lanjut ke Materi ${berikut.materi.nomor}` : 'Selesai'}
+                <Ikon nama="panah-kanan" ukuran={18} />
+              </Link>
+            ) : (
+              <form action={aksiSelesaiMateri}>
+                <input type="hidden" name="materi" value={m.kunci} />
+                <button type="submit" className="tombol">
+                  <Ikon nama="centang-bulat" ukuran={18} />
+                  Selesai membaca
+                </button>
+              </form>
+            )}
           </nav>
         }
       />

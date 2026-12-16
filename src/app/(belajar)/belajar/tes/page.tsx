@@ -24,7 +24,7 @@ export default async function Tes({ searchParams }: { searchParams: Promise<{ pe
         ? { teks: `✓ Selesai · ${formatWaktu(a.p.pretest_selesai_pada)}`, kelas: 'lencana-materi-selesai' }
         : preAda
           ? { teks: '○ Belum diisi', kelas: 'lencana-materi-tersedia' }
-          : { teks: 'Belum tersedia', kelas: 'lencana-materi-terkunci' },
+          : { teks: '🔒 Belum dibuka admin', kelas: 'lencana-materi-terkunci' },
       href: !a.p.pretest_selesai_pada && preAda ? '/tes/pretest/' : null,
     },
     {

@@ -1,6 +1,7 @@
 // Membaca struktur konten satu versi: Modul → Materi (PRD v2.0 Bagian 5; kuis tidak dipakai sejak 2026-10-22).
 // Responden selalu membaca versi aktif (app_settings.versi_aktif_id); admin dapat membaca versi mana pun untuk pratinjau.
 import type { ObjectId } from 'mongodb';
+import { cache } from 'react';
 import { koleksi, type DokMateri, type DokModul, type DokVersi } from './db';
 import { ambilPengaturan } from './pengaturan';
 import { estimasiMenit } from '@/data/situs';
@@ -62,12 +63,13 @@ export async function ambilStruktur(versionId: ObjectId): Promise<StrukturVersi 
   return { versi, modul: hasilModul, materi: urut };
 }
 
-export async function versiAktif(): Promise<DokVersi | null> {
+// cache(): kerangka responden dan halaman memakai hasil yang sama dalam satu render.
+export const versiAktif = cache(async (): Promise<DokVersi | null> => {
   const atur = await ambilPengaturan();
   if (!atur.versi_aktif_id) return null;
   const { versi } = await koleksi();
   return versi.findOne({ _id: atur.versi_aktif_id });
-}
+});
 
 // Teks versi konten untuk kaki halaman (mis. 'Versi konten v1.0 (dikunci untuk penelitian)').
 export async function labelVersiAktif(): Promise<string> {
@@ -76,10 +78,10 @@ export async function labelVersiAktif(): Promise<string> {
   return `Versi konten ${v.label}${v.status === 'dikunci' ? ' (dikunci untuk penelitian)' : ''}`;
 }
 
-export async function strukturAktif(): Promise<StrukturVersi | null> {
+export const strukturAktif = cache(async (): Promise<StrukturVersi | null> => {
   const v = await versiAktif();
   return v ? ambilStruktur(v._id) : null;
-}
+});
 
 // Daftar pustaka gabungan dari seluruh materi versi aktif (untuk halaman Sumber Materi).
 export async function daftarPustakaAktif(): Promise<{ sitasi: string; materi: string[] }[]> {

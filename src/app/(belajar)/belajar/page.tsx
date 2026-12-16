@@ -20,8 +20,17 @@ const PESAN: Record<string, string> = {
   terkunci: 'Materi itu masih terkunci. Baca dulu materi sebelumnya secara berurutan.',
 };
 
-function TombolModul({ m }: { m: ProgresModul }) {
+function TombolModul({ m, aktif }: { m: ProgresModul; aktif: ProgresModul | undefined }) {
   const tujuan = m.lanjut ? `/belajar/materi/${m.lanjut.kunci}/` : `/belajar/modul/${m.modul.kunci}/`;
+  if (m.status === 'terkunci') {
+    // Bukan tautan: modul terkunci tidak bisa dibuka sebelum modul yang sedang berjalan selesai.
+    return (
+      <span className="tombol" aria-disabled="true">
+        <Ikon nama="gembok" ukuran={18} />
+        {aktif ? `Selesaikan Modul ${aktif.modul.nomor} dulu` : 'Belum terbuka'}
+      </span>
+    );
+  }
   if (m.status === 'berjalan') {
     return (
       <>
@@ -53,7 +62,7 @@ function TombolModul({ m }: { m: ProgresModul }) {
     );
   }
   return (
-    <Link className="tombol" href={m.status === 'belum' ? tujuan : `/belajar/modul/${m.modul.kunci}/`}>
+    <Link className="tombol" href={`/belajar/modul/${m.modul.kunci}/`}>
       Buka Modul
     </Link>
   );
@@ -67,6 +76,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
   const r = struktur ? await statusResponden(a, struktur) : null;
   const modul = struktur && r ? progresPerModul(struktur, r) : [];
   const modulSelesai = modul.filter((m) => m.status === 'selesai').length;
+  const modulAktif = modul.find((m) => m.status === 'berjalan' || m.status === 'belum');
   const persen = r?.persen ?? 0;
 
   return (
@@ -166,7 +176,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
                       <Ikon nama="dokumen" ukuran={18} /> {m.total} materi
                     </span>
                   </p>
-                  <TombolModul m={m} />
+                  <TombolModul m={m} aktif={modulAktif} />
                 </li>
               );
             })}

@@ -83,6 +83,7 @@ export async function aksiHapusKontenContoh(_: StatusKonten | undefined, fd: For
   const admin = await wajibAdmin('super_admin');
   const id = keObjectId(teks(fd, 'id'));
   if (!id) return { pesan: 'Versi tidak valid.' };
+  if (teks(fd, 'konfirmasi').trim().toUpperCase() !== 'HAPUS') return { pesan: 'Ketik HAPUS untuk mengonfirmasi.' };
   const h = await K.hapusKontenContoh(admin, id, teks(fd, 'alasan'));
   if (!h.ok) return { pesan: h.pesan };
   segarkanPublik();

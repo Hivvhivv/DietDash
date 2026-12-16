@@ -41,7 +41,7 @@ Next.js mengirim telemetri anonim saat build. Untuk mematikannya: `npx next tele
 
 1. **Daftar** (`/daftar/`): nama + nomor HP, centang kelayakan dan persetujuan. Sistem menampilkan konfirmasi nomor, lalu membuat **kode akses 6 angka** (mis. `482 917`) yang hanya tampil sekali bersama nama responden. Responden menyimpan kode (Salin / Simpan sebagai Gambar) dan mencentang "Saya sudah menyimpan kode akses saya". ID peserta (DS-xxxx) dibuat di sistem untuk admin dan ekspor, tetapi tidak ditampilkan kepada responden.
 2. **Sambutan** (3 layar) → **dashboard belajar** (`/belajar/`) dengan tombol "Lanjutkan Belajar".
-3. **Materi berurutan, tanpa kuis.** Materi dianggap selesai saat dibuka; materi berikutnya terbuka setelah materi sebelumnya dibuka (dicek di server). Keputusan peneliti 2026-10-22.
+3. **Materi berurutan, tanpa kuis.** Materi selesai saat responden menekan "Selesai membaca" di akhir materi; materi berikutnya terbuka setelah itu (dicek di server). Keputusan peneliti 2026-10-22, tombol selesai sejak 2026-12-16.
 4. **Masuk lagi** (`/masuk/`) dengan nomor HP + kode akses (keyboard angka; spasi/tanda hubung diabaikan); "Ingat saya" menjaga sesi 30 hari. **Lupa kode akses** → hubungi peneliti lewat WhatsApp; admin membuat kode baru.
 5. **Profil** (`/profil/`): ubah nama, buat kode akses baru, ganti nomor HP, mengundurkan diri.
 

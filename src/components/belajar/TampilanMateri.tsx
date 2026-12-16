@@ -29,6 +29,9 @@ const STATUS: Record<StatusMateri, { ikon: NamaIkon; teks: string }> = {
   terkunci: { ikon: 'gembok', teks: 'Terkunci' },
 };
 
+// Kalimat pengantar sudah memuat "Anda diharapkan dapat:", jadi awalan "Anda dapat" pada butir tujuan dibuang saat tampil.
+const tanpaAwalan = (t: string) => t.replace(/^anda\s+(diharapkan\s+)?(dapat|mampu)\s+/i, '');
+
 function DaftarMateri({ m, daftar, progres }: Pick<Props, 'm' | 'daftar' | 'progres'>) {
   const persen = progres && progres.total ? Math.round((progres.selesai / progres.total) * 100) : 0;
   return (
@@ -48,7 +51,7 @@ function DaftarMateri({ m, daftar, progres }: Pick<Props, 'm' | 'daftar' | 'prog
               </span>
               <span>
                 <span className="materi-sisi-judul">{d.judul}</span>
-                <span className="label-kecil">{aktif ? 'Sedang dibaca' : s.teks}</span>
+                <span className="label-kecil">{aktif && d.status !== 'selesai' ? 'Sedang dibaca' : s.teks}</span>
               </span>
             </>
           );
@@ -86,7 +89,7 @@ function DaftarMateri({ m, daftar, progres }: Pick<Props, 'm' | 'daftar' | 'prog
 }
 
 // Urutan isi tetap (PRD 9): judul & nomor, tujuan, estimasi, isi (gambar & contoh penerapan),
-// Poin Penting, rangkuman, sumber. Materi selesai saat dibuka (tanpa kuis). Dipakai halaman responden dan pratinjau admin.
+// Poin Penting, rangkuman, sumber. Materi selesai lewat tombol "Selesai membaca" (tanpa kuis). Dipakai halaman responden dan pratinjau admin.
 export default function TampilanMateri({ m, remah, daftar, progres, navigasi, children }: Props) {
   const persenModul = progres ? `${progres.selesai}/${progres.total}` : `${daftar.length} materi`;
   return (
@@ -151,7 +154,7 @@ export default function TampilanMateri({ m, remah, daftar, progres, navigasi, ch
           <p>Setelah mempelajari materi ini, Anda diharapkan dapat:</p>
           <ol>
             {m.tujuan.map((t) => (
-              <li key={t}>{t}</li>
+              <li key={t}>{tanpaAwalan(t)}</li>
             ))}
           </ol>
         </section>

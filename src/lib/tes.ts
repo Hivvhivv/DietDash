@@ -164,6 +164,13 @@ export async function kirimJawaban(
 // ---------- Admin ----------
 
 // Mengembalikan responden yang posttest-nya baru dibuka (untuk notifikasi; yang sudah mengisi tidak termasuk).
+// Posttest hanya bisa dibuka bila sudah aktif dan punya soal (tombol nonaktif + diperiksa ulang di Server Action).
+export async function posttestSiap(): Promise<boolean> {
+  const i = await ambilInstrumen('posttest');
+  return i.aktif && i.soal.length > 0;
+}
+export const PESAN_POSTTEST_BELUM_SIAP = 'Posttest belum bisa dibuka: susun soal dan aktifkan posttest dulu di menu Pretest & Posttest.';
+
 export async function bukaPosttest(admin: AdminAktif, sasaran: { idPeserta: string } | 'semua', buka = true): Promise<{ jumlah: number; dibuka: ObjectId[] }> {
   const { peserta, jawabanTes } = await koleksi();
   // { posttest_dibuka_pada: null } juga cocok untuk dokumen lama yang belum punya kolom ini.

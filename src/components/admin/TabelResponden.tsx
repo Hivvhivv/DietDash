@@ -27,6 +27,7 @@ export interface BarisResponden {
   waktu_daftar: number;
   tidak_aktif: boolean;
   mendekati_batas: boolean;
+  lewat_batas: boolean;
   punya_kode: boolean; // salinan terenkripsi tersedia
 }
 
@@ -95,6 +96,9 @@ export default function TabelResponden({ baris, superAdmin }: { baris: BarisResp
         if (progres !== 'semua' && progres !== 'perhatian' && b.status_belajar !== progres) return false;
         if (!q) return true;
         if (hashCari) return b.hp_hash === hashCari;
+        // Sebagian nomor: hanya 4 digit awal/akhir yang memang terlihat di nomor tersamar (mis. 0812****1234).
+        const d = q.replace(/[\s\-().]/g, '').replace(/^\+?62/, '0');
+        if (/^\d{3,}$/.test(d) && (b.nomor_samar.startsWith(d) || b.nomor_samar.endsWith(d))) return true;
         return b.nama.toLowerCase().includes(q) || b.id_peserta.toLowerCase().includes(q);
       })
       .sort(URUT[urut]);
@@ -113,7 +117,8 @@ export default function TabelResponden({ baris, superAdmin }: { baris: BarisResp
       <div className="monitor-saring monitor-saring-lengkap" role="search">
         <div className="bidang monitor-cari">
           <label htmlFor="cari-responden">Cari ID, nama, atau nomor HP</label>
-          <input id="cari-responden" type="search" value={cari} onChange={(e) => ubah(setCari)(e.target.value)} placeholder="mis. DS-0012 atau 0812…" autoComplete="off" />
+          <p className="petunjuk" id="petunjuk-cari-responden">Nomor HP: ketik lengkap, atau 4 digit awal/akhir.</p>
+          <input id="cari-responden" type="search" value={cari} onChange={(e) => ubah(setCari)(e.target.value)} placeholder="mis. DS-0012 atau 0812…" autoComplete="off" aria-describedby="petunjuk-cari-responden" />
         </div>
         <div className="bidang">
           <label htmlFor="saring-akses">Status akses</label>
@@ -213,7 +218,7 @@ export default function TabelResponden({ baris, superAdmin }: { baris: BarisResp
                       {b.status_akun === 'aktif' ? '●' : b.status_akun === 'mundur' ? '↩' : '⛔'} {LABEL_AKSES[b.status_akun]}
                     </span>
                     {!b.sampel && <span className="label-kecil">Bukan sampel</span>}
-                    {perhatian && <span className="lencana lencana-peringatan">⚠ {b.tidak_aktif ? 'Tidak aktif' : 'Dekat batas'}</span>}
+                    {perhatian && <span className="lencana lencana-peringatan">⚠ {b.tidak_aktif ? 'Tidak aktif' : b.lewat_batas ? 'Lewat batas' : 'Dekat batas'}</span>}
                   </td>
                   <td>
                     {b.status_belajar === 'selesai' ? '—' : `${b.hari_ke}/${b.batas_hari}`}

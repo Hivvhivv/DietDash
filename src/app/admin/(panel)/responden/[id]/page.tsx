@@ -14,7 +14,7 @@ import { waktuRelatif } from '@/lib/dashboard-admin';
 import { samarkanNomorHp } from '@/lib/identitas';
 import { detailResponden, LABEL_RIWAYAT, type DetailResponden as Detail, type StatusModul } from '@/lib/monitor';
 import { jumlahPerangkat, statusPush } from '@/lib/push';
-import { jawabanResponden, type JawabanResponden } from '@/lib/tes';
+import { jawabanResponden, PESAN_POSTTEST_BELUM_SIAP, posttestSiap, type JawabanResponden } from '@/lib/tes';
 import { formatDurasi, formatTanggal, formatWaktu } from '@/lib/waktu';
 
 export const metadata: Metadata = { title: 'Detail responden' };
@@ -307,7 +307,7 @@ export default async function DetailResponden({ params, searchParams }: { params
   const d = await detailResponden(id);
   if (!d) notFound();
   const { r, p, ringkasan, modul, riwayat, atur, totalDetik, hariKe } = d;
-  const [tes, perangkat] = await Promise.all([jawabanResponden(r._id), jumlahPerangkat(r._id)]);
+  const [tes, perangkat, postSiap] = await Promise.all([jawabanResponden(r._id), jumlahPerangkat(r._id), posttestSiap()]);
   const push = statusPush();
   const tab: Tab = TAB.some((t) => t.id === tabMinta) ? (tabMinta as Tab) : 'ringkasan';
   const data = { id_peserta: p.id_peserta };
@@ -430,7 +430,11 @@ export default async function DetailResponden({ params, searchParams }: { params
             ) : p.posttest_selesai_pada ? 'Selesai' : 'Belum'
           }
           kiri={post ? `Dikirim ${formatTanggal(post.dikirim_pada)}` : p.posttest_selesai_pada ? 'Ditandai manual' : p.posttest_dibuka_pada ? 'Dibuka, menunggu diisi' : 'Belum dibuka'}
-          kanan={`Hari ke-${hariKe} dari ${atur.batas_intervensi_hari}`}
+          kanan={
+            hariKe > atur.batas_intervensi_hari
+              ? `Hari ke-${hariKe} · lewat batas ${atur.batas_intervensi_hari} hari`
+              : `Hari ke-${hariKe} dari ${atur.batas_intervensi_hari}`
+          }
         />
       </ul>
 
@@ -507,7 +511,10 @@ export default async function DetailResponden({ params, searchParams }: { params
                 <p className="label-kecil">Responden dapat mengaktifkannya dari Beranda atau Profil di ponselnya.</p>
               )}
             </div>
-            {!post && r.aktif && !r.mundur_pada && (
+            {!post && r.aktif && !r.mundur_pada && !p.posttest_dibuka_pada && !postSiap && (
+              <p className="label-kecil">{PESAN_POSTTEST_BELUM_SIAP}</p>
+            )}
+            {!post && r.aktif && !r.mundur_pada && (p.posttest_dibuka_pada || postSiap) && (
               <FormAksi
                 aksi={aksiPosttestResponden}
                 data={{ ...data, buka: p.posttest_dibuka_pada ? 'tidak' : 'ya' }}

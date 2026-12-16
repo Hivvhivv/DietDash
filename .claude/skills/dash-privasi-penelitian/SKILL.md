@@ -55,7 +55,7 @@ Terdaftarnya seseorang sudah mengungkap bahwa ia memiliki hipertensi → daftar 
 
 ## Konsistensi intervensi (PRD 17)
 
-- Semua responden menerima versi konten dan urutan materi yang sama. Tidak ada kuis (keputusan peneliti 2026-10-22): materi selesai saat dibuka, progres = materi yang dibuka + lama membaca.
+- Semua responden menerima versi konten dan urutan materi yang sama. Tidak ada kuis (keputusan peneliti 2026-10-22): sejak 2026-12-16 materi selesai saat responden menekan "Selesai membaca" (membuka hanya mencatat `dibuka_pada`), progres = materi selesai + lama membaca.
 - Versi dikunci sebelum responden pertama mendaftar. Perbaikan setelah dikunci = versi perbaikan (super admin, alasan wajib). Mengganti versi terkunci dengan versi biasa wajib beralasan (penyimpangan protokol).
 - Buka kunci manual wajib alasan dan tercatat. Pembukaan manual, perbaikan konten, dan ekspor adalah bahan laporan penyimpangan protokol.
 - Progres = keterlaksanaan intervensi (fidelity). Jangan menampilkannya sebagai efektivitas atau keberhasilan klinis.

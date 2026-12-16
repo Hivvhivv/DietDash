@@ -1,5 +1,6 @@
 // Pengaturan aplikasi (app_settings). Nilai bawaan mengikuti saran PRD v2.0;
 // keputusan terbuka di Bagian 20 dapat diubah peneliti tanpa mengubah kode.
+import { cache } from 'react';
 import { koleksi, type DokPengaturan } from './db';
 
 export const PENGATURAN_BAWAAN: Omit<DokPengaturan, '_id' | 'diubah_pada' | 'diubah_oleh'> = {
@@ -13,7 +14,8 @@ export const PENGATURAN_BAWAAN: Omit<DokPengaturan, '_id' | 'diubah_pada' | 'diu
   versi_aktif_id: null,
 };
 
-export async function ambilPengaturan(): Promise<DokPengaturan> {
+// cache(): dibaca sekali per render halaman (kerangka + halaman); di Server Action selalu dibaca ulang.
+export const ambilPengaturan = cache(async (): Promise<DokPengaturan> => {
   const { pengaturan } = await koleksi();
   const dok = await pengaturan.findOne({ _id: 'utama' });
   return {
@@ -23,7 +25,7 @@ export async function ambilPengaturan(): Promise<DokPengaturan> {
     ...PENGATURAN_BAWAAN,
     ...(dok ?? {}),
   };
-}
+});
 
 export async function simpanPengaturan(
   ubah: Partial<Omit<DokPengaturan, '_id'>>,

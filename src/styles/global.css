@@ -196,6 +196,15 @@ a:hover {
   gap: 0.75rem;
 }
 
+/* Tombol di samping formulir saring: sejajar bawah, tidak ikut memanjang setinggi formulir. */
+.grup-tombol-bawah {
+  align-items: flex-end;
+}
+
+.grup-tombol-bawah > .tombol {
+  margin-bottom: 1rem;
+}
+
 /* Kartu & kotak */
 .kartu {
   background: var(--warna-permukaan);
@@ -4482,6 +4491,41 @@ a.beranda-kartu:hover .beranda-kartu-panah {
   border-radius: 20px;
   background: var(--warna-permukaan);
   box-shadow: 0 6px 20px rgba(31, 92, 66, 0.06);
+  /* Kartu di luar layar (gambar & ilustrasi SVG) baru digambar saat mendekati layar — lebih ringan di HP. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 40rem;
+}
+
+/* Layar memuat (loading.tsx) */
+.memuat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 40vh;
+  font-weight: 600;
+  color: var(--warna-teks-sekunder);
+}
+
+.memuat-putar {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--warna-utama-muda);
+  border-top-color: var(--warna-utama);
+  border-radius: 50%;
+  animation: memuat-putar 0.8s linear infinite;
+}
+
+@keyframes memuat-putar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .memuat-putar {
+    animation: none;
+  }
 }
 
 .kartu-resep-gambar {
@@ -4809,6 +4853,14 @@ a.beranda-kartu:hover .beranda-kartu-panah {
 .tabel-monitor th,
 .tabel-monitor td {
   vertical-align: middle;
+}
+
+/* Kolom Aksi (Detail) menempel di kanan agar tidak perlu menggeser tabel lebar. */
+.tabel-monitor tr > :last-child {
+  position: sticky;
+  right: 0;
+  background: var(--warna-permukaan);
+  box-shadow: -8px 0 8px -8px rgba(31, 42, 36, 0.25);
 }
 
 .tabel-monitor td .lencana,
@@ -7239,7 +7291,7 @@ a.kartu-pengguna-catatan:hover {
 }
 
 .monitor-saring-lengkap {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   align-items: end;
 }
 

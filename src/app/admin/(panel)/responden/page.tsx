@@ -84,6 +84,7 @@ export default async function ManajemenPengguna() {
     waktu_daftar: b.dibuat_pada.getTime(),
     tidak_aktif: b.tidak_aktif,
     mendekati_batas: b.mendekati_batas,
+    lewat_batas: b.lewat_batas,
     punya_kode: punyaKode.has(b.id.toHexString()),
   }));
   const kunci = superAdmin ? statusKunci() : 'aktif';

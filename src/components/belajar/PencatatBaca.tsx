@@ -1,21 +1,13 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { aksiBukaMateri } from '@/app/aksi-responden';
 
 const BATAS_DIAM_MS = 5 * 60_000; // berhenti menghitung setelah 5 menit tanpa interaksi (PRD 11.4)
 const KIRIM_TIAP_MS = 30_000;
 
-// Menandai materi selesai saat dibuka (materi berikutnya ikut terbuka) dan mencatat lama membaca saat halaman aktif.
+// Mencatat lama membaca saat halaman aktif. Penandaan dibuka ada di server; selesai lewat tombol "Selesai membaca".
 export default function PencatatBaca({ materiKunci }: { materiKunci: string }) {
-  const router = useRouter();
   useEffect(() => {
-    aksiBukaMateri(materiKunci)
-      .then((h) => {
-        if (h.baru) router.refresh(); // perbarui daftar materi & tombol Selanjutnya
-      })
-      .catch(() => {});
     let terakhirInteraksi = Date.now();
     let terkumpul = 0;
     let detakTerakhir = Date.now();
@@ -59,6 +51,6 @@ export default function PencatatBaca({ materiKunci }: { materiKunci: string }) {
       window.clearInterval(kirimBerkala);
       document.removeEventListener('visibilitychange', saatSembunyi);
     };
-  }, [materiKunci, router]);
+  }, [materiKunci]);
   return null;
 }

@@ -6,7 +6,14 @@ import { LABEL_TINGKAT, WAKTU_MAKAN, type Resep } from '@/data/resep-sehat';
 
 export function GambarResep({ resep, besar = false }: { resep: Resep; besar?: boolean }) {
   return resep.foto ? (
-    <Image className="gambar-resep" src={resep.foto} alt="" width={besar ? 720 : 480} height={besar ? 480 : 320} />
+    <Image
+      className="gambar-resep"
+      src={resep.foto}
+      alt=""
+      width={besar ? 720 : 480}
+      height={besar ? 480 : 320}
+      sizes={besar ? '(min-width: 64rem) 45vw, 100vw' : '(min-width: 40rem) 33vw, 100vw'}
+    />
   ) : (
     <IlustrasiHidangan resep={resep} className="gambar-resep" />
   );

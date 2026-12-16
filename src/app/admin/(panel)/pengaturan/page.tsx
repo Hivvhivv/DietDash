@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { aksiPengaturan } from '../../aksi-responden';
 import { FormAksi } from '@/components/admin/FormAdmin';
 import { wajibAdmin } from '@/lib/admin-auth';
-import { ambilPengaturan } from '@/lib/pengaturan';
+import { ambilPengaturan, tautanWhatsapp } from '@/lib/pengaturan';
 import { formatWaktu } from '@/lib/waktu';
 
 export const metadata: Metadata = { title: 'Pengaturan' };
@@ -62,7 +62,12 @@ export default async function Pengaturan() {
           <legend>Kontak</legend>
           <div className="bidang">
             <label htmlFor="nomor_whatsapp_peneliti">Nomor WhatsApp resmi penelitian</label>
-            <p className="petunjuk">Dipakai di halaman Lupa Token dan Bantuan. Contoh: 081234567890.</p>
+            <p className="petunjuk">Dipakai untuk tombol “Hubungi Peneliti” di halaman Lupa Kode Akses dan Daftar. Contoh: 081234567890.</p>
+            {!tautanWhatsapp(a.nomor_whatsapp_peneliti) && (
+              <p className="kotak kotak-peringatan">
+                ⚠ Belum diisi. Responden yang lupa kode akses belum bisa menghubungi peneliti dari website.
+              </p>
+            )}
             <input id="nomor_whatsapp_peneliti" name="nomor_whatsapp_peneliti" type="tel" defaultValue={a.nomor_whatsapp_peneliti} />
           </div>
         </fieldset>

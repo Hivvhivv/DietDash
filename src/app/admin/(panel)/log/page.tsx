@@ -15,8 +15,9 @@ export default async function Log({ searchParams }: { searchParams: Promise<{ q?
   const { q = '', hal = '1' } = await searchParams;
   const halaman = Math.max(1, Number(hal) || 1);
   const { logAudit } = await koleksi();
-  const cari = q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const filter = cari ? { $or: (['admin', 'aksi', 'objek', 'keterangan'] as const).map((k) => ({ [k]: { $regex: cari, $options: 'i' } })) } : {};
+  // Aksi tersimpan dengan garis bawah (reset_token) tetapi tampil dengan spasi, jadi spasi di pencarian cocok dengan keduanya.
+  const cari = q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[\s_]+/g, '[\\s_]+');
+  const filter = cari ? { $or: (['admin', 'aksi', 'objek', 'alasan', 'keterangan'] as const).map((k) => ({ [k]: { $regex: cari, $options: 'i' } })) } : {};
   const [entri, total] = await Promise.all([
     logAudit
       .find(filter as Partial<DokLogAudit>)
@@ -33,7 +34,7 @@ export default async function Log({ searchParams }: { searchParams: Promise<{ q?
     <>
       <h1>Log aktivitas</h1>
       <p className="label-kecil">Semua tindakan admin dan perubahan konten. Log tidak dapat diubah atau dihapus.</p>
-      <div className="grup-tombol">
+      <div className="grup-tombol grup-tombol-bawah">
         <form method="get" className="form-admin form-saring" role="search">
           <div className="bidang">
             <label htmlFor="q">Cari (email, aksi, objek)</label>

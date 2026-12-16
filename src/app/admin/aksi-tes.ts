@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { wajibAdmin } from '@/lib/admin-auth';
 import type { JenisTes } from '@/lib/db';
 import { kirimPushOlehAdmin } from '@/lib/push';
-import { bukaPosttest, simpanInstrumen, skemaInstrumen } from '@/lib/tes';
+import { bukaPosttest, PESAN_POSTTEST_BELUM_SIAP, posttestSiap, simpanInstrumen, skemaInstrumen } from '@/lib/tes';
 
 export interface StatusTesAdmin {
   pesan?: string;
@@ -39,6 +39,7 @@ export async function aksiSimpanInstrumen(_: StatusTesAdmin | undefined, fd: For
 // Buka posttest untuk semua responden penelitian yang belum dibuka.
 export async function aksiBukaPosttestSemua(_: StatusTesAdmin | undefined): Promise<StatusTesAdmin> {
   const admin = await wajibAdmin();
+  if (!(await posttestSiap())) return { pesan: PESAN_POSTTEST_BELUM_SIAP };
   const { jumlah, dibuka } = await bukaPosttest(admin, 'semua');
   revalidatePath('/admin/tes/');
   if (!jumlah) return { sukses: 'Semua responden penelitian sudah dibuka posttest-nya.' };
@@ -51,6 +52,7 @@ export async function aksiPosttestResponden(_: StatusTesAdmin | undefined, fd: F
   const admin = await wajibAdmin();
   const buka = teks(fd, 'buka') === 'ya';
   const idPeserta = teks(fd, 'id_peserta');
+  if (buka && !(await posttestSiap())) return { pesan: PESAN_POSTTEST_BELUM_SIAP };
   const { dibuka } = await bukaPosttest(admin, { idPeserta }, buka);
   revalidatePath(`/admin/responden/${idPeserta}/`);
   if (!buka) return { sukses: 'Posttest ditutup kembali.' };

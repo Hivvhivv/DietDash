@@ -220,6 +220,8 @@ export function barisMonitorResponden(b: BarisResponden, sekarang = Date.now()):
     waktu_daftar: b.dibuat_pada.getTime(),
     tidak_aktif: b.tidak_aktif,
     mendekati_batas: b.mendekati_batas,
+    lewat_batas: b.lewat_batas,
+    aktif_hari_ini: sekarang - b.terakhir_aktif.getTime() < 86_400_000,
     menit_baca: Math.round((b.ringkasan?.daftar.reduce((n, d) => n + (d.progres?.detik_baca ?? 0), 0) ?? 0) / 60),
     pretest: b.pretest_selesai,
   };
@@ -244,6 +246,8 @@ export function barisMonitorAdmin(a: Pick<DokAdmin, 'email' | 'nama' | 'peran' |
     waktu_daftar: a.dibuat_pada.getTime(),
     tidak_aktif: false,
     mendekati_batas: false,
+    lewat_batas: false,
+    aktif_hari_ini: false,
     menit_baca: 0,
     pretest: false,
   };

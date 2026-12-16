@@ -22,7 +22,13 @@ export function progresPerModul(struktur: StrukturVersi, r: RingkasanBelajar): P
     const selesai = isi.filter((d) => d.status === 'selesai').length;
     const total = isi.length;
     const status: StatusModul =
-      total > 0 && selesai === total ? 'selesai' : selesai > 0 ? 'berjalan' : isi.some((d) => d.status === 'tersedia') ? 'belum' : 'terkunci';
+      total > 0 && selesai === total
+        ? 'selesai'
+        : selesai > 0 || isi.some((d) => d.progres?.dibuka_pada)
+          ? 'berjalan'
+          : isi.some((d) => d.status === 'tersedia')
+            ? 'belum'
+            : 'terkunci';
     return {
       modul: md,
       selesai,
