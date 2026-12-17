@@ -104,7 +104,7 @@ export default async function Log({ searchParams }: { searchParams: Promise<{ q?
         {total ? `Menampilkan ${(halaman - 1) * PER_HALAMAN + 1}–${Math.min(halaman * PER_HALAMAN, total)} dari ${total} entri` : '0 entri'}
       </p>
       <div className="tabel-gulir tabel-gulir-kartu">
-        <table className="tabel-admin tabel-kartu">
+        <table className="tabel-admin tabel-kartu tabel-log">
           <thead>
             <tr>
               <th scope="col">Waktu</th>

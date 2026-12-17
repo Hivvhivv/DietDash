@@ -9,7 +9,7 @@ import { sha256 } from '@/lib/identitas';
 import { statusKunci } from '@/lib/kode-akses';
 import { daftarResponden } from '@/lib/monitor';
 import { ambilPengaturan } from '@/lib/pengaturan';
-import { formatWaktu } from '@/lib/waktu';
+import { formatWaktuSingkat } from '@/lib/waktu';
 
 export const metadata: Metadata = { title: 'Manajemen Pengguna' };
 export const dynamic = 'force-dynamic';
@@ -78,8 +78,9 @@ export default async function ManajemenPengguna() {
     persen: b.persen,
     pretest: b.pretest_selesai,
     posttest: b.posttest_selesai,
-    terakhir_aktif: formatWaktu(b.terakhir_aktif),
-    terakhir_relatif: waktuRelatif(b.terakhir_aktif, sekarang),
+    terakhir_aktif: formatWaktuSingkat(b.terakhir_aktif),
+    // "19 menit lalu" (bukan "yang lalu") agar kolom Terakhir Aktif muat satu baris di 1280px.
+    terakhir_relatif: waktuRelatif(b.terakhir_aktif, sekarang).replace(' yang lalu', ' lalu'),
     waktu_aktif: b.terakhir_aktif.getTime(),
     waktu_daftar: b.dibuat_pada.getTime(),
     tidak_aktif: b.tidak_aktif,
@@ -171,7 +172,7 @@ export default async function ManajemenPengguna() {
           warna="biru"
           angka={`${rata}%`}
           ket={`${tuntas} responden menuntaskan semua materi`}
-          catatan="Keterlaksanaan intervensi →"
+          catatan="Lihat laporan →"
           href="/admin/laporan/"
         />
         <KartuRingkas
@@ -194,7 +195,7 @@ export default async function ManajemenPengguna() {
             </>
           }
           ket="Responden aktif dalam 7 hari terakhir"
-          catatan={`Tingkat keaktifan ${persenAktif.toLocaleString('id-ID')}%`}
+          catatan={`${persenAktif.toLocaleString('id-ID')}% dari akun aktif`}
         />
       </ul>
 

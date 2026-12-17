@@ -65,7 +65,7 @@ function FormResponden() {
   return (
     <form action={aksi} className="form-admin" noValidate>
       <Pesan pesan={status?.kolom ? undefined : status?.pesan} />
-      <div className="bidang-baris">
+      <div className="bidang-baris-sejajar">
         <Bidang id="nama" label="Nama responden" defaultValue={status?.nilai?.nama} galat={g('nama')} autoComplete="off" />
         <Bidang id="nomor" label="Nomor HP (WhatsApp)" type="tel" inputMode="tel" defaultValue={status?.nilai?.nomor} galat={g('nomor')} petunjuk="Contoh: 0812 3456 7890" autoComplete="off" />
       </div>

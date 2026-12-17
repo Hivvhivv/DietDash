@@ -9,7 +9,7 @@ export function labelPerhatian(b: { tidak_aktif: boolean; lewat_batas: boolean }
   return b.tidak_aktif ? `Belum buka ${batasTidakAktif}+ hari` : b.lewat_batas ? 'Lewat batas program' : 'Dekat batas program';
 }
 
-export const labelHari = (hariKe: number, batas: number) => `Hari ke-${hariKe} (program ${batas} hari)`;
+export const labelHari = (hariKe: number, batas: number) => `Hari ke-${hariKe} dari ${batas}`;
 
 // Saringan tabel: di layar lebar selalu tampil; di HP tersembunyi di balik tombol "Filter".
 export function SaringLipat({ aktif, children }: { aktif: number; children: React.ReactNode }) {

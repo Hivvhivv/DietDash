@@ -125,7 +125,7 @@ export function FormUndangAdmin({ peran }: { peran?: 'admin' | 'super_admin' } =
           </button>
         </p>
       )}
-      <div className="bidang-baris">
+      <div className="bidang-baris-sejajar bidang-baris-lebar">
         <Bidang id="email" label="Email calon admin" type="email" defaultValue={status?.nilai?.email} galat={status?.kolom === 'email' ? status.pesan : null} />
         {peran ? (
           <input type="hidden" name="peran" value={peran} />

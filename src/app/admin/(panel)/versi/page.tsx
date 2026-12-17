@@ -113,7 +113,7 @@ export default async function Versi() {
       <section className="bagian-kartu" aria-labelledby="judul-riwayat-versi">
         <h2 id="judul-riwayat-versi">Riwayat versi</h2>
         <div className="tabel-gulir tabel-gulir-kartu-hp">
-          <table className="tabel-admin tabel-kartu-hp">
+          <table className="tabel-admin tabel-kartu-hp tabel-versi">
             <thead>
               <tr>
                 <th scope="col">Versi</th>

@@ -66,13 +66,19 @@ export default async function Laporan() {
           {terendah && ` Penyelesaian terendah saat ini: Materi ${terendah.nomor} (${terendah.persen}%).`}
         </p>
         <div className="tabel-gulir tabel-gulir-kartu-hp">
-          <table className="tabel-admin tabel-kartu-hp tabel-laporan">
+          <table className="tabel-admin tabel-ringkas tabel-laporan">
             <thead>
               <tr>
                 <th scope="col">Materi</th>
-                <th scope="col">Selesai membaca</th>
-                <th scope="col">Persentase</th>
-                <th scope="col">Rata-rata lama baca</th>
+                <th scope="col" className="sel-sempit sel-angka">
+                  Selesai
+                </th>
+                <th scope="col" className="sel-sempit sel-angka">
+                  Persen
+                </th>
+                <th scope="col" className="sel-sempit sel-angka">
+                  Rata-rata baca
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -81,9 +87,15 @@ export default async function Laporan() {
                   <th scope="row">
                     {m.nomor} {m.judul}
                   </th>
-                  <td data-label="Selesai membaca">{m.selesai}</td>
-                  <td data-label="Persentase">{m.persen}%</td>
-                  <td data-label="Rata-rata lama baca">{m.rata_detik_baca === null ? '—' : formatDurasi(m.rata_detik_baca)}</td>
+                  <td data-label="Selesai" className="sel-sempit sel-angka">
+                    {m.selesai}
+                  </td>
+                  <td data-label="Persen" className="sel-sempit sel-angka">
+                    {m.persen}%
+                  </td>
+                  <td data-label="Rata-rata baca" className="sel-sempit sel-angka">
+                    {m.rata_detik_baca === null ? '—' : formatDurasi(m.rata_detik_baca)}
+                  </td>
                 </tr>
               ))}
             </tbody>

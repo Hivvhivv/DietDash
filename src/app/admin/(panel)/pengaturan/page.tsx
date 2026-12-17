@@ -54,7 +54,7 @@ export default async function Pengaturan() {
             </div>
             <div className="bidang">
               <label htmlFor="batas_intervensi_hari">Lama program intervensi</label>
-              <p className="petunjuk" id="petunjuk-intervensi">Dipakai untuk “Hari ke-… (program … hari)” dan tanda dekat/lewat batas.</p>
+              <p className="petunjuk" id="petunjuk-intervensi">Dipakai untuk “Hari ke-… dari …” dan tanda dekat/lewat batas.</p>
               <span className="input-satuan">
                 <input id="batas_intervensi_hari" name="batas_intervensi_hari" type="number" min={1} max={180} defaultValue={a.batas_intervensi_hari} aria-describedby="petunjuk-intervensi" />
                 <span>hari</span>

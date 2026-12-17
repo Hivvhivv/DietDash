@@ -15,7 +15,7 @@ import { samarkanNomorHp } from '@/lib/identitas';
 import { detailResponden, LABEL_RIWAYAT, type DetailResponden as Detail, type StatusModul } from '@/lib/monitor';
 import { jumlahPerangkat, statusPush } from '@/lib/push';
 import { jawabanResponden, PESAN_POSTTEST_BELUM_SIAP, posttestSiap, type JawabanResponden } from '@/lib/tes';
-import { formatDurasi, formatTanggal, formatWaktu } from '@/lib/waktu';
+import { formatDurasi, formatTanggal, formatWaktu, formatWaktuSingkat } from '@/lib/waktu';
 
 export const metadata: Metadata = { title: 'Detail responden' };
 export const dynamic = 'force-dynamic';
@@ -50,7 +50,7 @@ function KolomAlasan({ id, wajib = true }: { id: string; wajib?: boolean }) {
   );
 }
 
-function KartuTahap({ judul, ikon, warna, angka, kiri, kanan }: { judul: string; ikon: NamaIkon; warna: string; angka: React.ReactNode; kiri: string; kanan: string }) {
+function KartuTahap({ judul, ikon, warna, angka, kiri, kanan }: { judul: string; ikon: NamaIkon; warna: string; angka: React.ReactNode; kiri: string; kanan?: string }) {
   return (
     <li className="kartu-pengguna detail-tahap">
       <div className="kartu-pengguna-kepala">
@@ -62,7 +62,7 @@ function KartuTahap({ judul, ikon, warna, angka, kiri, kanan }: { judul: string;
       <p className="kartu-pengguna-angka">{angka}</p>
       <p className="detail-tahap-kaki">
         <strong>{kiri}</strong>
-        <span>{kanan}</span>
+        {kanan && <span>{kanan}</span>}
       </p>
     </li>
   );
@@ -106,9 +106,9 @@ function TabRingkasan({ d }: { d: Detail }) {
           <strong>
             <Ikon nama="grafik" ukuran={18} /> Akumulasi Pembacaan
           </strong>
-          <strong>{persen}% materi dibuka</strong>
+          <strong>{persen}% materi selesai</strong>
         </div>
-        <div className="detail-batang detail-batang-besar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={persen} aria-label="Total materi dibuka">
+        <div className="detail-batang detail-batang-besar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={persen} aria-label="Total materi selesai">
           <span style={{ width: `${persen}%` }} />
         </div>
         <ul className="detail-legenda">
@@ -146,10 +146,10 @@ function TabRingkasan({ d }: { d: Detail }) {
                     <Ikon nama="jam" ukuran={14} /> Estimasi {m.menit} mnt
                   </span>
                   <span>
-                    {m.selesai}/{m.total} materi dibuka
+                    {m.selesai}/{m.total} materi selesai
                   </span>
-                  {m.detik_baca > 0 && <span>Lama baca {formatDurasi(m.detik_baca)}</span>}
-                  {m.terakhir_dibuka && <span>Terakhir {formatWaktu(m.terakhir_dibuka)}</span>}
+                  <span>Lama baca {m.detik_baca > 0 ? formatDurasi(m.detik_baca) : '—'}</span>
+                  <span>Terakhir {formatWaktuSingkat(m.terakhir_dibuka)}</span>
                 </p>
               </div>
               <div className="detail-modul-progres">
@@ -164,35 +164,56 @@ function TabRingkasan({ d }: { d: Detail }) {
           ))}
         </ol>
       )}
-      <p className="label-kecil">Progres = materi yang sudah dibuka (keterlaksanaan intervensi), bukan hasil klinis.</p>
+      <p className="label-kecil">Progres = materi yang sudah selesai dibaca (keterlaksanaan intervensi), bukan hasil klinis.</p>
     </section>
   );
 }
 
+// Materi yang sudah dibuka tetapi belum ditandai "Selesai membaca" bukan "Belum dibaca".
+function LencanaGaris({ g }: { g: Detail['garisWaktu'][number] }) {
+  if (g.status === 'tersedia' && g.dibuka_pada)
+    return (
+      <span className="lencana lencana-materi-sedang">
+        <span aria-hidden="true">◐</span> Sedang dibaca
+      </span>
+    );
+  return <LencanaStatusMateri status={g.status} />;
+}
+
 function TabProgres({ d }: { d: Detail }) {
+  // Versi konten ditulis sekali di atas; per baris hanya bila responden membaca lebih dari satu versi.
+  const versi = [...new Set(d.garisWaktu.filter((g) => g.dibuka_pada).map((g) => g.versi))];
   return (
     <section className="kartu-panel" aria-labelledby="judul-garis">
       <div className="kartu-panel-kepala">
-        <h2 id="judul-garis">Garis waktu belajar per materi</h2>
+        <div>
+          <h2 id="judul-garis">Garis waktu belajar per materi</h2>
+          <p className="label-kecil">{versi.length ? `Versi konten yang dibaca: ${versi.join(', ')}` : 'Belum ada materi yang dibuka.'}</p>
+        </div>
         <span className="lencana lencana-materi-tersedia">
-          {d.ringkasan ? `${d.ringkasan.selesai}/${d.ringkasan.total} materi dibuka` : 'Belum ada konten'}
+          {d.ringkasan ? `${d.ringkasan.selesai}/${d.ringkasan.total} materi selesai` : 'Belum ada konten'}
         </span>
       </div>
       <div className="tabel-gulir tabel-gulir-kartu-hp">
-        <table className="tabel-admin tabel-kartu-hp tabel-kepala-satu-baris">
+        <table className="tabel-admin tabel-ringkas tabel-kepala-satu-baris">
           <thead>
             <tr>
               <th scope="col">Materi</th>
-              <th scope="col">Status</th>
-              <th scope="col">Dibuka</th>
-              <th scope="col">Waktu baca</th>
-              <th scope="col">Versi konten</th>
+              <th scope="col" className="sel-sempit">
+                Status
+              </th>
+              <th scope="col" className="sel-sempit">
+                Dibuka
+              </th>
+              <th scope="col" className="sel-sempit sel-angka">
+                Baca
+              </th>
             </tr>
           </thead>
           {d.modul.map((m) => (
             <tbody key={m.kunci}>
               <tr className="detail-baris-modul">
-                <th scope="colgroup" colSpan={5}>
+                <th scope="colgroup" colSpan={4}>
                   Modul {m.nomor} · {m.judul} ({m.selesai}/{m.total})
                 </th>
               </tr>
@@ -204,12 +225,16 @@ function TabProgres({ d }: { d: Detail }) {
                       {g.materi.nomor} {g.materi.judul}
                       {g.buka_manual && <div className="label-kecil">🔓 Dibuka manual: {g.buka_manual.alasan}</div>}
                     </th>
-                    <td data-label="Status">
-                      <LencanaStatusMateri status={g.status} />
+                    <td className="sel-sempit">
+                      <LencanaGaris g={g} />
                     </td>
-                    <td data-label="Dibuka">{formatWaktu(g.dibuka_pada)}</td>
-                    <td data-label="Waktu baca">{formatDurasi(g.detik_baca)}</td>
-                    <td data-label="Versi konten">{g.versi}</td>
+                    <td data-label="Dibuka" className={`sel-sempit${g.dibuka_pada ? '' : ' sel-kosong'}`}>
+                      {formatWaktuSingkat(g.dibuka_pada)}
+                      {versi.length > 1 && g.dibuka_pada && <span className="label-kecil">Versi {g.versi}</span>}
+                    </td>
+                    <td data-label="Baca" className={`sel-sempit sel-angka${g.detik_baca ? '' : ' sel-kosong'}`}>
+                      {g.detik_baca ? formatDurasi(g.detik_baca) : '—'}
+                    </td>
                   </tr>
                 ))}
             </tbody>
@@ -225,7 +250,7 @@ function KartuTes({ t, manual, ket }: { t: JawabanResponden['pretest']; manual: 
   const j = t.jawaban;
   return (
     <section className="kartu-panel" aria-labelledby={`judul-${t.jenis}`}>
-      <div className="kartu-panel-kepala">
+      <div className="kartu-panel-kepala kartu-tes-kepala">
         <div className="detail-judul-ikon">
           <span className={`ubin-ikon ubin-kecil ${t.jenis === 'pretest' ? 'ubin-hijau' : 'ubin-oranye'}`} aria-hidden="true">
             <Ikon nama="kuis" ukuran={18} />
@@ -237,8 +262,10 @@ function KartuTes({ t, manual, ket }: { t: JawabanResponden['pretest']; manual: 
         </div>
         {j ? (
           <span className="lencana lencana-materi-selesai">✓ Sudah mengisi</span>
+        ) : manual ? (
+          <span className="lencana lencana-materi-selesai">✓ Ditandai manual</span>
         ) : (
-          <span className="lencana lencana-materi-terkunci">○ Belum mengisi online</span>
+          <span className="lencana lencana-materi-terkunci">○ Belum mengisi</span>
         )}
       </div>
       {j && (
@@ -402,7 +429,7 @@ export default async function DetailResponden({ params, searchParams }: { params
             ) : p.pretest_selesai_pada ? 'Selesai' : 'Belum'
           }
           kiri={pre ? `${tes.pretest.butir.filter((b) => b.jawaban !== '—').length} soal dijawab` : p.pretest_selesai_pada ? 'Ditandai manual' : 'Belum mengisi'}
-          kanan={formatTanggal(pre?.dikirim_pada ?? p.pretest_selesai_pada)}
+          kanan={pre?.dikirim_pada || p.pretest_selesai_pada ? formatTanggal(pre?.dikirim_pada ?? p.pretest_selesai_pada) : undefined}
         />
         <KartuTahap
           judul="2. Baca Modul"
@@ -414,7 +441,7 @@ export default async function DetailResponden({ params, searchParams }: { params
               <span className="kartu-pengguna-sub"> modul</span>
             </>
           }
-          kiri={`${ringkasan?.persen ?? 0}% materi dibuka`}
+          kiri={`${ringkasan?.persen ?? 0}% materi selesai`}
           kanan={formatDurasi(totalDetik)}
         />
         <KartuTahap
@@ -432,11 +459,7 @@ export default async function DetailResponden({ params, searchParams }: { params
             ) : p.posttest_selesai_pada ? 'Selesai' : 'Belum'
           }
           kiri={post ? `Dikirim ${formatTanggal(post.dikirim_pada)}` : p.posttest_selesai_pada ? 'Ditandai manual' : p.posttest_dibuka_pada ? 'Dibuka, menunggu diisi' : 'Belum dibuka'}
-          kanan={
-            hariKe > atur.batas_intervensi_hari
-              ? `Hari ke-${hariKe} · lewat batas ${atur.batas_intervensi_hari} hari`
-              : `Hari ke-${hariKe} dari ${atur.batas_intervensi_hari}`
-          }
+          kanan={`${hariKe > atur.batas_intervensi_hari ? '⚠ ' : ''}Hari ke-${hariKe} dari ${atur.batas_intervensi_hari}`}
         />
       </ul>
 

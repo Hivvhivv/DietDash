@@ -200,7 +200,7 @@ export default function TabelResponden({ baris, superAdmin, batasTidakAktif }: {
                     <Link href={`/admin/responden/${b.id_peserta}/`} className="tabel-responden-nama">
                       {b.nama}
                     </Link>
-                    <span className="label-kecil">
+                    <span className="label-kecil tanpa-putus">
                       {b.id_peserta} · {b.nomor_samar}
                     </span>
                     {superAdmin && !b.punya_kode && <span className="label-kecil">Kode belum tersimpan</span>}
@@ -222,7 +222,7 @@ export default function TabelResponden({ baris, superAdmin, batasTidakAktif }: {
                           <span style={{ width: `${b.persen}%` }} />
                         </span>
                       </span>
-                      <span className="label-kecil">{b.status_belajar === 'selesai' ? 'Semua materi selesai' : labelHari(b.hari_ke, b.batas_hari)}</span>
+                      <span className="label-kecil tanpa-putus">{b.status_belajar === 'selesai' ? 'Semua materi selesai' : labelHari(b.hari_ke, b.batas_hari)}</span>
                     </span>
                   </td>
                   <td data-label="Pretest / Posttest" className="sel-tes">
@@ -231,7 +231,7 @@ export default function TabelResponden({ baris, superAdmin, batasTidakAktif }: {
                   </td>
                   <td data-label="Terakhir aktif">
                     {b.terakhir_relatif}
-                    <span className="label-kecil">{b.terakhir_aktif}</span>
+                    <span className="label-kecil tanpa-putus">{b.terakhir_aktif}</span>
                   </td>
                   <td>
                     <AksiResponden b={b} superAdmin={superAdmin} />
